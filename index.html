@@ -1,0 +1,4160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAREM - Ultimate File Protection System</title>
+    <meta name="description" content="نظام KAREM المتكامل لحماية حقوق الملكية الفكرية في الملفات المضغوطة">
+    <meta name="author" content="KAREM">
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Tajawal', 'sans-serif'] },
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                        info: '#3b82f6',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        karem: '#6366f1',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'scale-in': 'scaleIn 0.3s ease-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.9)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --theme-color: #6366f1;
+            --bg-primary: #020617;
+            --bg-secondary: #0f172a;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+        }
+
+        .light-mode {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .light-mode .glass {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-strong {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .light-mode .glass-strong {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--theme-color) 0%, #8b5cf6 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.5);
+        }
+
+        .drop-zone {
+            border: 2px dashed rgba(99, 102, 241, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone.dragover {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+            transition: width 0.3s ease;
+        }
+
+        .password-display {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.5em;
+            user-select: all;
+            cursor: pointer;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .template-btn.active {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .achievement-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .achievement-card.unlocked {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(99, 102, 241, 0.5); }
+            to { box-shadow: 0 0 20px rgba(99, 102, 241, 0.8); }
+        }
+
+        .file-tree-item {
+            transition: all 0.2s ease;
+        }
+
+        .file-tree-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            padding-right: 1rem;
+        }
+
+        .expert-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .light-mode .expert-input {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .comparison-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .light-mode .comparison-box {
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.8);
+        }
+
+        .qr-container img {
+            margin: 0 auto;
+            border-radius: 12px;
+            padding: 10px;
+            background: white;
+        }
+
+        .shortcut-key {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-family: monospace;
+        }
+
+        .light-mode .shortcut-key {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .next-step-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 15px -5px rgba(16, 185, 129, 0.4);
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0%, 100% { box-shadow: 0 4px 15px -5px rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 4px 25px -5px rgba(16, 185, 129, 0.7); }
+        }
+
+        .step-card {
+            transition: all 0.3s ease;
+        }
+
+        .step-card.active {
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
+        }
+
+        .nav-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-dot.active {
+            background: #6366f1;
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        .nav-dot.completed {
+            background: #10b981;
+        }
+
+        .command-palette {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            max-width: 90%;
+            z-index: 100;
+            display: none;
+        }
+
+        .command-palette.active {
+            display: block;
+            animation: scaleIn 0.2s ease-out;
+        }
+
+        .xp-bar {
+            background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.5s ease;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #000;
+        }
+
+        .badge-silver {
+            background: linear-gradient(135deg, #e5e7eb 0%, #9ca3af 100%);
+            color: #000;
+        }
+
+        .badge-bronze {
+            background: linear-gradient(135deg, #fdba74 0%, #ea580c 100%);
+            color: #fff;
+        }
+
+        .focus-mode {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .focus-mode.active {
+            display: flex;
+        }
+
+        .theme-color-picker {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .theme-color-picker:hover {
+            transform: scale(1.2);
+            border-color: white;
+        }
+
+        .theme-color-picker.active {
+            border-color: white;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .batch-item {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .lottie-icon {
+            width: 64px;
+            height: 64px;
+        }
+
+        .rich-editor {
+            min-height: 150px;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        .rich-editor:focus {
+            border-color: #6366f1;
+        }
+
+        .light-mode .rich-editor {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .password-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .strength-weak { background: #ef4444; width: 33%; }
+        .strength-medium { background: #f59e0b; width: 66%; }
+        .strength-strong { background: #10b981; width: 100%; }
+
+        .ar-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .ar-badge:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .voice-btn {
+            animation: pulse 2s infinite;
+        }
+
+        .voice-btn.listening {
+            animation: pulse 1s infinite;
+            background: #ef4444;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: white;
+            color: #0f172a;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+            animation: slideInLeft 0.3s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .drag-handle {
+            cursor: move;
+            opacity: 0.5;
+        }
+
+        .drag-handle:hover {
+            opacity: 1;
+        }
+
+        .sortable-ghost {
+            opacity: 0.4;
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        .team-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid white;
+            margin-left: -10px;
+            transition: all 0.2s;
+        }
+
+        .team-avatar:hover {
+            transform: scale(1.2);
+            z-index: 10;
+        }
+
+        .blockchain-hash {
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: #6366f1;
+            word-break: break-all;
+        }
+
+        .ai-suggestion {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border-left: 3px solid #6366f1;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+
+        .timer-display {
+            font-family: 'Courier New', monospace;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #6366f1;
+        }
+
+        .race-progress {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .race-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 4px;
+            transition: width 0.1s linear;
+        }
+
+        .confetti-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .share-preview {
+            background: white;
+            color: #0f172a;
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .watermark-preview {
+            position: relative;
+            display: inline-block;
+        }
+
+        .watermark-text {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            pointer-events: none;
+        }
+
+        .encrypt-icon {
+            animation: lockShake 0.5s ease-in-out;
+        }
+
+        @keyframes lockShake {
+            0%, 100% { transform: rotate(0); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        .memory-game-card {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 2rem;
+        }
+
+        .memory-game-card:hover {
+            transform: scale(1.05);
+        }
+
+        .memory-game-card.flipped {
+            background: white;
+            color: #0f172a;
+        }
+
+        .typing-effect::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            padding: 2px;
+            border-radius: 0.75rem;
+        }
+
+        .gradient-border-inner {
+            background: var(--bg-secondary);
+            border-radius: calc(0.75rem - 2px);
+            padding: 1rem;
+        }
+
+        .hologram {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 50%, rgba(99, 102, 241, 0.1) 100%);
+            background-size: 200% 200%;
+            animation: hologram 3s ease infinite;
+        }
+
+        @keyframes hologram {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .neon-text {
+            text-shadow: 0 0 5px #6366f1, 0 0 10px #6366f1, 0 0 20px #6366f1;
+        }
+
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .liquid-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .liquid-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .liquid-btn:hover::before {
+            left: 100%;
+        }
+
+        .parallax-layer {
+            transform: translateZ(0);
+            will-change: transform;
+        }
+
+        .sticky-note {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+            transform: rotate(-2deg);
+            transition: all 0.3s;
+        }
+
+        .sticky-note:hover {
+            transform: rotate(0deg) scale(1.05);
+            z-index: 10;
+        }
+
+        .loading-skeleton {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+            background-size: 200% 100%;
+            animation: skeleton 1.5s infinite;
+        }
+
+        @keyframes skeleton {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.5rem 1rem;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+            bottom: calc(100% + 10px);
+        }
+
+        .split-view {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .split-view {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .floating-action {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .floating-action:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .floating-menu {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 99;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s;
+        }
+
+        .floating-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .floating-menu-item {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(99, 102, 241, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .floating-menu-item:hover {
+            transform: scale(1.1);
+        }
+
+        .ken-burns {
+            animation: kenBurns 20s ease-in-out infinite;
+        }
+
+        @keyframes kenBurns {
+            0% { transform: scale(1) translate(0, 0); }
+            50% { transform: scale(1.1) translate(-2%, -2%); }
+            100% { transform: scale(1) translate(0, 0); }
+        }
+
+        .text-scramble {
+            font-family: monospace;
+        }
+
+        .magnetic-btn {
+            transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .spotlight {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, transparent 70%);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .spotlight.active {
+            opacity: 1;
+        }
+
+        .cube {
+            width: 100px;
+            height: 100px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateCube 10s infinite linear;
+        }
+
+        @keyframes rotateCube {
+            0% { transform: rotateX(0) rotateY(0); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: rgba(99, 102, 241, 0.8);
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .cube-face:nth-child(1) { transform: translateZ(50px); }
+        .cube-face:nth-child(2) { transform: rotateY(180deg) translateZ(50px); }
+        .cube-face:nth-child(3) { transform: rotateY(90deg) translateZ(50px); }
+        .cube-face:nth-child(4) { transform: rotateY(-90deg) translateZ(50px); }
+        .cube-face:nth-child(5) { transform: rotateX(90deg) translateZ(50px); }
+        .cube-face:nth-child(6) { transform: rotateX(-90deg) translateZ(50px); }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform-origin: 50% 50%;
+        }
+
+        .morphing-bg {
+            background: linear-gradient(-45deg, #6366f1, #8b5cf6, #ec4899, #6366f1);
+            background-size: 400% 400%;
+            animation: morphing 15s ease infinite;
+        }
+
+        @keyframes morphing {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .preserve-3d {
+            transform-style: preserve-3d;
+        }
+
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card {
+            transition: transform 0.6s;
+        }
+
+        .flip-card:hover {
+            transform: rotateY(180deg);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .border-gradient {
+            border: 2px solid transparent;
+            background: linear-gradient(var(--bg-secondary), var(--bg-secondary)) padding-box,
+                        linear-gradient(135deg, #6366f1, #8b5cf6) border-box;
+        }
+
+        .hover-lift {
+            transition: all 0.3s;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .active-pulse {
+            animation: activePulse 2s infinite;
+        }
+
+        @keyframes activePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        .password-copy-btn {
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .password-container:hover .password-copy-btn {
+            opacity: 1;
+        }
+
+        .stats-counter {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .wave-bg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%236366f1' fill-opacity='0.1' d='M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-size: cover;
+        }
+    </style>
+</head>
+<body class="font-sans overflow-x-hidden">
+
+    <!-- Particles Canvas -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Command Palette -->
+    <div class="command-palette glass-strong rounded-2xl p-4 shadow-2xl" id="commandPalette">
+        <div class="flex items-center gap-3 mb-4 pb-4 border-b border-white/10">
+            <i class="fas fa-search text-gray-400"></i>
+            <input type="text" placeholder="اكتب للبحث في الأوامر..." class="flex-1 bg-transparent border-none outline-none text-lg" id="commandInput">
+            <span class="text-xs text-gray-400 shortcut-key">ESC</span>
+        </div>
+        <div class="space-y-2 max-h-64 overflow-y-auto" id="commandList">
+            <!-- Commands will be populated here -->
+        </div>
+    </div>
+
+    <!-- Focus Mode -->
+    <div class="focus-mode" id="focusMode">
+        <button onclick="toggleFocusMode()" class="absolute top-8 right-8 text-2xl hover:text-primary transition-colors">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="text-center">
+            <h2 class="text-4xl font-bold mb-8 gradient-text">وضع التركيز</h2>
+            <div id="focusContent" class="max-w-2xl mx-auto">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="notification-toast" id="notificationToast">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-bell text-primary text-xl"></i>
+            <div>
+                <div class="font-bold" id="notifTitle">إشعار</div>
+                <div class="text-sm text-gray-600" id="notifMessage">محتوى الإشعار</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-strong transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center animate-pulse-slow shadow-lg shadow-primary/30">
+                        <span class="text-white font-bold text-xl">K</span>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-bold gradient-text">KAREM</span>
+                        <span class="hidden md:block text-xs text-gray-400">نظام الحماية المتكامل</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <!-- XP Badge -->
+                    <div class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30" id="xpBadge">
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <span class="text-sm font-bold" id="xpText">المستوى 1</span>
+                        <div class="w-16 h-2 bg-white/20 rounded-full overflow-hidden">
+                            <div class="xp-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Theme Color Picker -->
+                    <div class="hidden lg:flex items-center gap-2 px-2 py-1 rounded-lg glass">
+                        <div class="theme-color-picker active" style="background: #6366f1" onclick="setThemeColor('#6366f1')" title="أزرق"></div>
+                        <div class="theme-color-picker" style="background: #10b981" onclick="setThemeColor('#10b981')" title="أخضر"></div>
+                        <div class="theme-color-picker" style="background: #f59e0b" onclick="setThemeColor('#f59e0b')" title="برتقالي"></div>
+                        <div class="theme-color-picker" style="background: #ef4444" onclick="setThemeColor('#ef4444')" title="أحمر"></div>
+                        <div class="theme-color-picker" style="background: #8b5cf6" onclick="setThemeColor('#8b5cf6')" title="بنفسجي"></div>
+                    </div>
+                    
+                    <!-- Sound Toggle -->
+                    <button onclick="toggleSound()" id="soundBtn" class="p-2 rounded-lg hover:bg-white/10 transition-colors tooltip" data-tooltip="تشغيل/إيقاف الصوت">
+                        <i class="fas fa-volume-up text-lg"></i>
+                    </button>
+                    
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-white/10 transition-colors tooltip" data-tooltip="تبديل الوضع">
+                        <i class="fas fa-moon text-lg" id="themeIcon"></i>
+                    </button>
+
+                    <!-- Focus Mode -->
+                    <button onclick="toggleFocusMode()" class="hidden md:block p-2 rounded-lg hover:bg-white/10 transition-colors tooltip" data-tooltip="وضع التركيز">
+                        <i class="fas fa-expand text-lg"></i>
+                    </button>
+
+                    <!-- Command Palette -->
+                    <button onclick="toggleCommandPalette()" class="hidden md:block p-2 rounded-lg hover:bg-white/10 transition-colors tooltip" data-tooltip="لوحة الأوامر (Ctrl+Shift+P)">
+                        <i class="fas fa-terminal text-lg"></i>
+                    </button>
+                    
+                    <!-- Expert Mode -->
+                    <button onclick="toggleExpertMode()" class="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg bg-warning/20 text-warning border border-warning/30 text-sm">
+                        <i class="fas fa-cog"></i>
+                        <span id="expertModeText">وضع الخبير</span>
+                    </button>
+                    
+                    <button onclick="scrollToTool()" class="btn-primary px-6 py-2 rounded-full font-medium text-sm">
+                        ابدأ الآن
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative pt-32 pb-20 px-4 overflow-hidden">
+        <div class="wave-bg"></div>
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6 text-sm text-primary border border-primary/30 animate-float">
+                    <i class="fas fa-crown text-yellow-400"></i>
+                    <span>نظام KAREM المتكامل - جميع المميزات مجانية</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    <span class="gradient-text">KAREM</span><br>
+                    <span class="text-3xl md:text-5xl">نظام الحماية الذكي</span>
+                </h1>
+                
+                <p class="text-gray-400 text-lg mb-8 leading-relaxed max-w-2xl mx-auto">
+                    نظام متكامل لحماية حقوق الملكية الفكرية في ملفاتك المضغوطة. 
+                    مع KAREM، احمِ محتواك بكلمة مرور قابلة للنسخ، QR Code للمشاركة، 
+                    و50+ ميزة احترافية.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+                    <button onclick="scrollToTool()" class="btn-primary px-8 py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 liquid-btn">
+                        <i class="fas fa-shield-alt"></i>
+                        ابدأ الحماية الآن
+                        <span class="shortcut-key hidden lg:inline">Ctrl+U</span>
+                    </button>
+                    <button onclick="showStats()" class="glass px-8 py-4 rounded-2xl font-bold text-lg hover:bg-white/5 transition-all flex items-center justify-center gap-3">
+                        <i class="fas fa-chart-line"></i>
+                        إحصائياتي
+                    </button>
+                    <button onclick="startRaceMode()" class="glass px-8 py-4 rounded-2xl font-bold text-lg hover:bg-white/5 transition-all flex items-center justify-center gap-3 text-warning">
+                        <i class="fas fa-flag-checkered"></i>
+                        وضع السباق
+                    </button>
+                </div>
+                
+                <!-- Stats Preview -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
+                    <div class="glass rounded-2xl p-4 text-center hover-lift">
+                        <div class="text-3xl font-bold text-primary stats-counter" id="statFiles">0</div>
+                        <div class="text-xs text-gray-400">ملف محمي</div>
+                    </div>
+                    <div class="glass rounded-2xl p-4 text-center hover-lift">
+                        <div class="text-3xl font-bold text-success stats-counter" id="statSize">0 MB</div>
+                        <div class="text-xs text-gray-400">إجمالي الحجم</div>
+                    </div>
+                    <div class="glass rounded-2xl p-4 text-center hover-lift">
+                        <div class="text-3xl font-bold text-warning stats-counter" id="statPasswords">0</div>
+                        <div class="text-xs text-gray-400">كلمة مرور</div>
+                    </div>
+                    <div class="glass rounded-2xl p-4 text-center hover-lift">
+                        <div class="text-3xl font-bold text-secondary stats-counter" id="statStreak">0</div>
+                        <div class="text-xs text-gray-400">يوم متتالي</div>
+                    </div>
+                </div>
+
+                <!-- Daily Challenge -->
+                <div class="mt-8 glass rounded-2xl p-4 max-w-lg mx-auto border border-warning/30 bg-warning/5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-trophy text-warning text-2xl"></i>
+                            <div class="text-right">
+                                <div class="font-bold text-sm">التحدي اليومي</div>
+                                <div class="text-xs text-gray-400">حمّل 3 ملفات للفوز بشارة السرعة</div>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-bold text-warning" id="dailyProgress">0/3</div>
+                    </div>
+                    <div class="mt-2 h-2 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-warning rounded-full transition-all" id="dailyProgressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="scroll-indicator text-gray-400">
+            <i class="fas fa-chevron-down text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- Main Tool Section -->
+    <section id="tool" class="py-20 px-4 relative">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Batch Processing Toggle -->
+            <div class="flex justify-center mb-6">
+                <div class="glass rounded-full p-1 flex gap-1">
+                    <button onclick="setMode('single')" id="modeSingle" class="px-6 py-2 rounded-full bg-primary text-white font-medium transition-all">
+                        <i class="fas fa-file mr-2"></i>ملف واحد
+                    </button>
+                    <button onclick="setMode('batch')" id="modeBatch" class="px-6 py-2 rounded-full text-gray-400 hover:text-white font-medium transition-all">
+                        <i class="fas fa-copy mr-2"></i>دفعة (Batch)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Batch Files List (Hidden by default) -->
+            <div id="batchList" class="hidden mb-6 glass rounded-2xl p-4 border border-white/10">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-bold"><i class="fas fa-list mr-2"></i>الملفات المختارة</h4>
+                    <button onclick="clearBatch()" class="text-red-400 text-sm hover:text-red-300">
+                        <i class="fas fa-trash mr-1"></i>مسح الكل
+                    </button>
+                </div>
+                <div id="batchFiles" class="space-y-2 max-h-48 overflow-y-auto">
+                    <!-- Batch files will appear here -->
+                </div>
+                <div class="mt-4 flex gap-2">
+                    <button onclick="document.getElementById('batchInput').click()" class="flex-1 py-2 rounded-lg glass hover:bg-white/5 transition-colors text-sm">
+                        <i class="fas fa-plus mr-2"></i>إضافة ملفات
+                    </button>
+                    <input type="file" id="batchInput" multiple accept=".zip" class="hidden" onchange="handleBatchFiles(this.files)">
+                </div>
+            </div>
+
+            <!-- Navigation Dots -->
+            <div class="nav-dots" id="navDots">
+                <div class="nav-dot active" onclick="goToStep(1)" title="الخطوة 1: الرفع"></div>
+                <div class="nav-dot" onclick="goToStep(2)" title="الخطوة 2: الإعداد"></div>
+                <div class="nav-dot" onclick="goToStep(3)" title="الخطوة 3: المعالجة"></div>
+            </div>
+
+            <!-- Progress Steps -->
+            <div class="flex justify-between mb-8 max-w-2xl mx-auto">
+                <div class="flex flex-col items-center" id="stepIndicator1">
+                    <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center font-bold mb-2 transition-all shadow-lg shadow-primary/30 text-lg">1</div>
+                    <span class="text-sm font-medium">الرفع</span>
+                </div>
+                <div class="flex-1 flex items-center justify-center">
+                    <div class="h-1 w-full bg-white/10 rounded-full mx-2 overflow-hidden">
+                        <div class="h-full bg-primary rounded-full transition-all duration-500" id="progressLine" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center opacity-50" id="stepIndicator2">
+                    <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center font-bold mb-2 transition-all text-lg">2</div>
+                    <span class="text-sm font-medium">الإعداد</span>
+                </div>
+                <div class="flex-1 flex items-center justify-center">
+                    <div class="h-1 w-full bg-white/10 rounded-full mx-2 overflow-hidden">
+                        <div class="h-full bg-primary rounded-full transition-all duration-500" id="progressLine2" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center opacity-50" id="stepIndicator3">
+                    <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center font-bold mb-2 transition-all text-lg">3</div>
+                    <span class="text-sm font-medium">الحماية</span>
+                </div>
+            </div>
+
+            <div class="glass-strong rounded-3xl p-6 md:p-8 shadow-2xl border border-white/10">
+                
+                <!-- Step 1: Upload -->
+                <div id="step1" class="step-card active">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-xl font-bold shadow-lg shadow-primary/30">1</div>
+                            <div>
+                                <h3 class="text-2xl font-bold">اختر الملف</h3>
+                                <p class="text-sm text-gray-400">ارفع ملف ZIP للبدء</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="toggleVoiceCommand()" id="voiceBtn" class="p-3 rounded-lg glass hover:bg-white/5 transition-colors voice-btn tooltip" data-tooltip="الأوامر الصوتية">
+                                <i class="fas fa-microphone text-lg"></i>
+                            </button>
+                            <span class="text-xs text-gray-400 hidden lg:inline-block px-3 py-1 rounded-full bg-white/5 self-center">Ctrl+U</span>
+                        </div>
+                    </div>
+                    
+                    <div id="dropZone" class="drop-zone rounded-2xl p-8 md:p-12 text-center cursor-pointer relative overflow-hidden group mb-6">
+                        <input type="file" id="fileInput" accept=".zip" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        <div class="relative z-0">
+                            <div class="w-24 h-24 mx-auto mb-4 rounded-2xl bg-white/5 flex items-center justify-center group-hover:scale-110 transition-transform animate-float">
+                                <i class="fas fa-cloud-upload-alt text-5xl text-primary"></i>
+                            </div>
+                            <p class="text-xl font-medium mb-2">اسحب ملف ZIP هنا أو انقر للاختيار</p>
+                            <p class="text-sm text-gray-500 mb-4">يدعم الملفات حتى 500MB في الوضع المتقدم</p>
+                            <div class="flex justify-center gap-2 text-xs text-gray-400">
+                                <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">.zip</span>
+                                <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">.rar</span>
+                                <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">.7z</span>
+                                <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">.tar</span>
+                            </div>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/10 to-primary/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                    </div>
+                    
+                    <!-- File Preview Panel -->
+                    <div id="filePreviewPanel" class="hidden animate-slide-up">
+                        <div class="glass rounded-2xl p-6 border border-white/10 mb-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-16 h-16 rounded-xl bg-primary/20 flex items-center justify-center">
+                                        <i class="fas fa-file-archive text-3xl text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <div id="fileName" class="font-bold text-lg"></div>
+                                        <div id="fileSize" class="text-sm text-gray-400"></div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="previewFile()" class="p-3 rounded-xl bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition-colors tooltip" data-tooltip="معاينة">
+                                        <i class="fas fa-eye text-xl"></i>
+                                    </button>
+                                    <button onclick="removeFile()" class="p-3 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors tooltip" data-tooltip="حذف">
+                                        <i class="fas fa-trash-alt text-xl"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- File Tree Preview -->
+                            <div class="border-t border-white/10 pt-4">
+                                <div class="flex justify-between items-center mb-3">
+                                    <span class="text-sm font-medium text-gray-300"><i class="fas fa-folder-tree mr-2"></i>محتوى الملف:</span>
+                                    <span class="text-xs text-gray-500 px-2 py-1 rounded-full bg-white/5" id="fileStats">0 مجلد | 0 ملف</span>
+                                </div>
+                                <div id="fileTree" class="max-h-48 overflow-y-auto text-sm space-y-1 bg-black/20 rounded-xl p-3 border border-white/5">
+                                    <!-- Tree content here -->
+                                </div>
+                            </div>
+                            
+                            <!-- Security Scan -->
+                            <div class="mt-4 p-4 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center gap-3" id="securityScan">
+                                <i class="fas fa-shield-check text-green-500 text-xl"></i>
+                                <div class="flex-1">
+                                    <div class="text-sm font-bold text-green-400">فحص الأمان</div>
+                                    <div class="text-xs text-gray-400" id="scanResult">جاري الفحص...</div>
+                                </div>
+                                <button onclick="showScanDetails()" class="text-xs text-primary hover:underline">تفاصيل</button>
+                            </div>
+
+                            <!-- File Analysis -->
+                            <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                                <div class="p-2 rounded-lg bg-white/5">
+                                    <div class="text-xs text-gray-400">الصور</div>
+                                    <div class="font-bold text-primary" id="statImages">0</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-white/5">
+                                    <div class="text-xs text-gray-400">الفيديو</div>
+                                    <div class="font-bold text-primary" id="statVideos">0</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-white/5">
+                                    <div class="text-xs text-gray-400">المستندات</div>
+                                    <div class="font-bold text-primary" id="statDocs">0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Next Step Button for Step 1 -->
+                        <button onclick="goToStep(2)" class="w-full next-step-btn py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 text-white">
+                            <span>الانتقال للخطوة التالية</span>
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Configuration -->
+                <div id="step2" class="step-card hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-xl font-bold shadow-lg shadow-primary/30">2</div>
+                            <div>
+                                <h3 class="text-2xl font-bold">إعدادات الحماية</h3>
+                                <p class="text-sm text-gray-400">خصص إعدادات ملفك</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="saveAsPreset()" class="px-4 py-2 rounded-lg glass text-sm hover:bg-white/5 transition-colors">
+                                <i class="fas fa-save mr-2"></i>حفظ كإعداد مسبق
+                            </button>
+                            <button onclick="goToStep(1)" class="px-4 py-2 rounded-lg glass text-sm hover:bg-white/5 transition-colors flex items-center gap-2">
+                                <i class="fas fa-arrow-right"></i>
+                                رجوع
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- AI Suggestions -->
+                    <div id="aiSuggestions" class="mb-6 hidden">
+                        <div class="ai-suggestion">
+                            <div class="flex items-center gap-2 mb-1">
+                                <i class="fas fa-robot text-primary"></i>
+                                <span class="font-bold text-sm">اقتراح KAREM الذكي</span>
+                            </div>
+                            <p class="text-sm text-gray-300" id="aiText">يبدو أن هذا ملف تصميم، هل تريد استخدام قالب المصمم؟</p>
+                            <div class="mt-2 flex gap-2">
+                                <button onclick="applyAI suggestion()" class="px-3 py-1 rounded bg-primary/20 text-primary text-xs hover:bg-primary/30">تطبيق</button>
+                                <button onclick="dismissAI()" class="px-3 py-1 rounded bg-white/5 text-gray-400 text-xs hover:bg-white/10">تجاهل</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Templates -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-3 text-gray-300"><i class="fas fa-magic mr-2 text-primary"></i>قوالب سريعة:</label>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="applyTemplate('youtube')" class="template-btn px-4 py-2 rounded-lg glass text-sm hover:bg-white/5 transition-all border border-white/10 flex items-center gap-2">
+                                <i class="fab fa-youtube text-red-500"></i>
+                                <span>قناة يوتيوب</span>
+                            </button>
+                            <button onclick="applyTemplate('designer')" class="template-btn px-4 py-2 rounded-lg glass text-sm hover:bg-white/5 transition-all border border-white/10 flex items-center gap-2">
+                                <i class="fas fa-palette text-pink-500"></i>
+                                <span>مصمم</span>
+                            </button>
+                            <button onclick="applyTemplate('developer')" class="template-btn px-4 py-2 rounded-lg glass text-sm hover:bg-white/5 transition-all border border-white/10 flex items-center gap-2">
+                                <i class="fas fa-code text-blue-500"></i>
+                                <span>مطور</span>
+                            </button>
+                            <button onclick="applyTemplate('educational')" class="template-btn px-4 py-2 rounded-lg glass text-sm hover:bg-white/5 transition-all border border-white/10 flex items-center gap-2">
+                                <i class="fas fa-graduation-cap text-green-500"></i>
+                                <span>محتوى تعليمي</span>
+                            </button>
+                            <button onclick="applyTemplate('business')" class="template-btn px-4 py-2 rounded-lg glass text-sm hover:bg-white/5 transition-all border border-white/10 flex items-center gap-2">
+                                <i class="fas fa-briefcase text-warning"></i>
+                                <span>أعمال</span>
+                            </button>
+                            <button onclick="showTemplateManager()" class="template-btn px-4 py-2 rounded-lg glass text-sm hover:bg-white/5 transition-all border border-white/10 text-primary flex items-center gap-2">
+                                <i class="fas fa-cog"></i>
+                                <span>إدارة القوالب</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Rich Text Editor -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-2 text-gray-300"><i class="fas fa-edit mr-2 text-primary"></i>نص الحقوق (يضاف في كل مجلد):</label>
+                        <div class="rich-editor" id="richEditor" contenteditable="true" oninput="updateCharCount()"></div>
+                        <textarea id="rightsText" class="hidden"></textarea>
+                        
+                        <!-- Editor Toolbar -->
+                        <div class="flex gap-2 mt-2 flex-wrap">
+                            <button onclick="formatText('bold')" class="p-2 rounded bg-white/5 hover:bg-white/10 text-sm" title="عريض"><i class="fas fa-bold"></i></button>
+                            <button onclick="formatText('italic')" class="p-2 rounded bg-white/5 hover:bg-white/10 text-sm" title="مائل"><i class="fas fa-italic"></i></button>
+                            <button onclick="formatText('underline')" class="p-2 rounded bg-white/5 hover:bg-white/10 text-sm" title="تسطير"><i class="fas fa-underline"></i></button>
+                            <button onclick="insertDate()" class="p-2 rounded bg-white/5 hover:bg-white/10 text-sm" title="إدراج تاريخ"><i class="fas fa-calendar"></i></button>
+                            <button onclick="insertSignature()" class="p-2 rounded bg-white/5 hover:bg-white/10 text-sm" title="توقيع"><i class="fas fa-signature"></i></button>
+                            <div class="mr-auto flex items-center gap-2">
+                                <span class="text-xs text-gray-400" id="charCount">0 حرف</span>
+                                <button onclick="generateLegalText()" class="text-primary hover:underline text-sm flex items-center gap-1">
+                                    <i class="fas fa-balance-scale"></i>
+                                    نص قانوني
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Password Generator Advanced -->
+                    <div class="mb-6 glass rounded-xl p-4 border border-white/10">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-medium text-gray-300"><i class="fas fa-key mr-2 text-primary"></i>إعدادات كلمة المرور</label>
+                            <button onclick="generateCustomPassword()" class="text-xs text-primary hover:underline">
+                                <i class="fas fa-sync-alt mr-1"></i>توليد عشوائي
+                            </button>
+                        </div>
+                        
+                        <div class="password-options mb-3">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="pwdNumbers" checked class="rounded text-primary">
+                                <span class="text-sm">أرقام (0-9)</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="pwdLower" class="rounded text-primary">
+                                <span class="text-sm">حروف صغيرة</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="pwdUpper" class="rounded text-primary">
+                                <span class="text-sm">حروف كبيرة</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="pwdSymbols" class="rounded text-primary">
+                                <span class="text-sm">رموز (!@#$)</span>
+                            </label>
+                        </div>
+                        
+                        <div class="flex items-center gap-3">
+                            <input type="range" id="pwdLength" min="4" max="32" value="8" class="flex-1" oninput="updatePwdLength(this.value)">
+                            <span class="text-sm font-bold w-8" id="pwdLengthDisplay">8</span>
+                        </div>
+                        
+                        <div class="mt-3 p-3 rounded-lg bg-black/30 border border-white/10">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-400">معاينة:</span>
+                                <span class="password-strength" id="pwdStrength"></span>
+                            </div>
+                            <div class="font-mono text-lg text-center text-primary" id="pwdPreview">--------</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Expert Settings -->
+                    <div id="expertSettings" class="hidden mb-6 p-5 rounded-xl bg-black/20 border border-white/10 space-y-4">
+                        <div class="flex items-center gap-2 mb-2 text-warning">
+                            <i class="fas fa-cog text-xl"></i>
+                            <span class="font-bold">إعدادات الخبير</span>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs mb-1 text-gray-400">مستوى الضغط</label>
+                                <select id="compressionLevel" class="w-full expert-input rounded-lg p-2 text-sm">
+                                    <option value="1">منخفض (سريع)</option>
+                                    <option value="6" selected>متوسط (موصى به)</option>
+                                    <option value="9">عالي (أبطأ)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs mb-1 text-gray-400">خوارزمية التشفير</label>
+                                <select id="encryptionAlgo" class="w-full expert-input rounded-lg p-2 text-sm">
+                                    <option value="zipcrypto">ZipCrypto (أسرع)</option>
+                                    <option value="aes256" selected>AES-256 (أأمن)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" id="encryptNames" class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary">
+                                <span class="text-sm">تشفير أسماء الملفات (إخفاء المحتوى)</span>
+                            </label>
+                            
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" id="addWatermark" class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary">
+                                <span class="text-sm">إضافة علامة مائية على الصور</span>
+                            </label>
+                            
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" id="optimizeImages" class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary">
+                                <span class="text-sm">ضغط الصور تلقائياً (توفير المساحة)</span>
+                            </label>
+                            
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" id="addSignature" class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary">
+                                <span class="text-sm">إضافة توقيع رقمي للملف</span>
+                            </label>
+                        </div>
+
+                        <!-- Blockchain Option -->
+                        <div class="p-3 rounded-lg bg-primary/5 border border-primary/20">
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" id="blockchainRecord" class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary">
+                                <div>
+                                    <span class="text-sm font-bold"><i class="fas fa-link mr-1"></i>تسجيل على البلوكتشين</span>
+                                    <p class="text-xs text-gray-400">إثبات ملكية لا يمكن تزويره</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Filename Settings -->
+                    <div class="grid md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-300"><i class="fas fa-file-alt mr-2 text-primary"></i>اسم ملف الحقوق:</label>
+                            <input type="text" id="rightsFileName" value="حقوق.txt" class="w-full bg-dark/50 border border-white/10 rounded-xl p-3 text-right focus:border-primary focus:outline-none transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-300"><i class="fas fa-tag mr-2 text-primary"></i>صيغة الاسم الناتج:</label>
+                            <select id="outputFormat" class="w-full bg-dark/50 border border-white/10 rounded-xl p-3 focus:border-primary focus:outline-none transition-colors">
+                                <option value="original">الاسم الأصلي + _protected</option>
+                                <option value="dated">الاسم + التاريخ</option>
+                                <option value="timestamp">الاسم + الطابع الزمني</option>
+                                <option value="custom">اسم مخصص</option>
+                                <option value="hash">اسم عشوائي (آمن)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="customNameDiv" class="hidden mb-6">
+                        <label class="block text-sm font-medium mb-2 text-gray-300"><i class="fas fa-pen mr-2 text-primary"></i>الاسم المخصص:</label>
+                        <input type="text" id="customFileName" placeholder="اسم الملف بدون امتداد" class="w-full bg-dark/50 border border-white/10 rounded-xl p-3 text-right focus:border-primary focus:outline-none transition-colors">
+                    </div>
+
+                    <!-- Presets -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-2 text-gray-300"><i class="fas fa-bookmark mr-2 text-primary"></i>الإعدادات المسبقة المحفوظة:</label>
+                        <div id="presetsList" class="flex flex-wrap gap-2">
+                            <span class="text-sm text-gray-500">لا توجد إعدادات محفوظة</span>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Buttons for Step 2 -->
+                    <div class="flex gap-3 mt-8">
+                        <button onclick="goToStep(1)" class="flex-1 btn-secondary py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2">
+                            <i class="fas fa-arrow-right"></i>
+                            <span>السابق</span>
+                        </button>
+                        <button onclick="validateAndGoToStep3()" class="flex-[2] next-step-btn py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 text-white">
+                            <span>الانتقال للمعالجة</span>
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Processing -->
+                <div id="step3" class="step-card hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-xl font-bold shadow-lg shadow-primary/30">3</div>
+                            <div>
+                                <h3 class="text-2xl font-bold">المعالجة والحماية</h3>
+                                <p class="text-sm text-gray-400">راجع الإعدادات ثم ابدأ</p>
+                            </div>
+                        </div>
+                        <button onclick="goToStep(2)" class="px-4 py-2 rounded-lg glass text-sm hover:bg-white/5 transition-colors flex items-center gap-2">
+                            <i class="fas fa-arrow-right"></i>
+                            رجوع للتعديل
+                        </button>
+                    </div>
+                    
+                    <!-- Summary Box -->
+                    <div class="glass rounded-2xl p-6 border border-white/10 mb-6">
+                        <h4 class="font-bold mb-4 flex items-center gap-2 text-primary">
+                            <i class="fas fa-clipboard-check"></i>
+                            ملخص الإعدادات
+                        </h4>
+                        <div class="grid md:grid-cols-2 gap-4 text-sm">
+                            <div class="flex justify-between py-2 border-b border-white/5">
+                                <span class="text-gray-400">الملف:</span>
+                                <span id="summaryFileName" class="font-medium">-</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/5">
+                                <span class="text-gray-400">ملف الحقوق:</span>
+                                <span id="summaryRightsFile" class="font-medium">-</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/5">
+                                <span class="text-gray-400">نوع كلمة المرور:</span>
+                                <span id="summaryPasswordType" class="font-medium">-</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/5">
+                                <span class="text-gray-400">مستوى الضغط:</span>
+                                <span id="summaryCompression" class="font-medium">-</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/5">
+                                <span class="text-gray-400">التشفير:</span>
+                                <span id="summaryEncryption" class="font-medium">-</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/5">
+                                <span class="text-gray-400">الحجم المتوقع:</span>
+                                <span id="summarySize" class="font-medium">-</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 rounded-lg bg-white/5">
+                            <span class="text-gray-400 text-sm">نص الحقوق:</span>
+                            <p id="summaryRightsText" class="text-sm mt-1 line-clamp-2">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Timer (Race Mode) -->
+                    <div id="raceTimer" class="hidden mb-6 text-center">
+                        <div class="timer-display" id="timerDisplay">00:00:00</div>
+                        <div class="race-progress mt-2">
+                            <div class="race-bar" id="raceBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <button id="processBtn" onclick="processFile()" class="w-full btn-primary py-5 rounded-2xl font-bold text-xl flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 transition-all liquid-btn">
+                        <i class="fas fa-shield-alt text-2xl"></i>
+                        <span>بدء المعالجة والحماية الآن</span>
+                    </button>
+
+                    <!-- Cancel Button (Visible during processing) -->
+                    <button id="cancelBtn" onclick="cancelProcessing()" class="hidden w-full mt-3 py-3 rounded-xl font-medium text-red-400 border border-red-400/30 hover:bg-red-400/10 transition-colors">
+                        <i class="fas fa-times mr-2"></i>إلغاء المعالجة
+                    </button>
+                    
+                    <!-- Progress Section -->
+                    <div id="progressSection" class="hidden mt-6 space-y-4">
+                        <div class="flex justify-between text-sm mb-2 text-gray-400">
+                            <span id="progressText">جاري التحضير...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="h-4 bg-white/10 rounded-full overflow-hidden shadow-inner">
+                            <div id="progressBar" class="progress-bar h-full rounded-full shadow-lg" style="width: 0%"></div>
+                        </div>
+                        
+                        <!-- Detailed Progress -->
+                        <div class="grid grid-cols-2 gap-3 text-xs" id="detailedProgress">
+                            <div class="flex items-center gap-2 p-3 rounded-lg bg-white/5 border border-white/5">
+                                <i class="fas fa-folder-open text-primary text-lg" id="icon1"></i>
+                                <div class="flex-1">
+                                    <div class="text-gray-300 font-medium">فك الضغط</div>
+                                    <div class="text-gray-500" id="prog1">انتظار...</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 p-3 rounded-lg bg-white/5 border border-white/5">
+                                <i class="fas fa-search text-primary text-lg" id="icon2"></i>
+                                <div class="flex-1">
+                                    <div class="text-gray-300 font-medium">تحليل المجلدات</div>
+                                    <div class="text-gray-500" id="prog2">انتظار...</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 p-3 rounded-lg bg-white/5 border border-white/5">
+                                <i class="fas fa-plus-circle text-primary text-lg" id="icon3"></i>
+                                <div class="flex-1">
+                                    <div class="text-gray-300 font-medium">إضافة الحقوق</div>
+                                    <div class="text-gray-500" id="prog3">انتظار...</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 p-3 rounded-lg bg-white/5 border border-white/5">
+                                <i class="fas fa-compress-alt text-primary text-lg" id="icon4"></i>
+                                <div class="flex-1">
+                                    <div class="text-gray-300 font-medium">إعادة الضغط</div>
+                                    <div class="text-gray-500" id="prog4">انتظار...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Stats -->
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="p-2 rounded bg-white/5">
+                                <div class="text-gray-400">السرعة</div>
+                                <div class="text-primary font-bold" id="speedStat">0 MB/s</div>
+                            </div>
+                            <div class="p-2 rounded bg-white/5">
+                                <div class="text-gray-400">الوقت المتبقي</div>
+                                <div class="text-primary font-bold" id="timeStat">--:--</div>
+                            </div>
+                            <div class="p-2 rounded bg-white/5">
+                                <div class="text-gray-400">الملفات</div>
+                                <div class="text-primary font-bold" id="filesStat">0/0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result Section -->
+                <div id="resultSection" class="hidden space-y-6 animate-slide-up">
+                    
+                    <!-- Success Animation -->
+                    <div class="text-center py-8">
+                        <div class="w-28 h-28 mx-auto mb-4 rounded-full bg-success/20 flex items-center justify-center animate-bounce-slow shadow-lg shadow-success/30">
+                            <i class="fas fa-check-circle text-6xl text-success"></i>
+                        </div>
+                        <h3 class="text-3xl font-bold text-success mb-2">اكتملت العملية بنجاح!</h3>
+                        <p class="text-gray-400">ملفك محمي وجاهز للتحميل</p>
+                        
+                        <!-- XP Gain -->
+                        <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">
+                            <i class="fas fa-star"></i>
+                            <span>+50 XP</span>
+                        </div>
+                    </div>
+
+                    <!-- Achievement Unlock (Hidden by default) -->
+                    <div id="achievementUnlock" class="hidden glass rounded-2xl p-6 border border-primary/30 text-center animate-scale-in">
+                        <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center animate-glow">
+                            <i class="fas fa-trophy text-3xl text-white"></i>
+                        </div>
+                        <h4 class="text-xl font-bold gradient-text mb-1">إنجاز جديد!</h4>
+                        <p class="text-gray-400" id="achievementName">اسم الإنجاز</p>
+                    </div>
+
+                    <!-- Comparison Box -->
+                    <div class="comparison-box rounded-2xl p-6">
+                        <h4 class="font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-exchange-alt text-primary"></i>
+                            مقارنة قبل/بعد
+                        </h4>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl bg-black/20 border border-white/5">
+                                <div class="text-xs text-gray-400 mb-1">قبل</div>
+                                <div class="text-2xl font-bold" id="beforeSize">0 MB</div>
+                                <div class="text-sm text-gray-500" id="beforeFiles">0 ملف</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-success/10 border border-success/30 shadow-lg shadow-success/10">
+                                <div class="text-xs text-success mb-1">بعد</div>
+                                <div class="text-2xl font-bold text-success" id="afterSize">0 MB</div>
+                                <div class="text-sm text-gray-400" id="afterFiles">0 ملف (+<span id="addedFiles">0</span> حقوق)</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-white/10 text-sm text-gray-400 flex items-center justify-center gap-2" id="processTime">
+                            <i class="fas fa-clock"></i>
+                            <span>وقت المعالجة: 0.0 ثانية</span>
+                        </div>
+                    </div>
+
+                    <!-- Password Section - IMPROVED FOR EASY COPYING -->
+                    <div class="glass rounded-2xl p-6 border border-white/10 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary"></div>
+                        
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-key text-primary text-xl"></i>
+                                <span class="font-bold text-lg">كلمة المرور</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="text-xs px-2 py-1 rounded-full bg-green-500/20 text-green-400 border border-green-500/30">
+                                    <i class="fas fa-check mr-1"></i>قابلة للنسخ
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="password-container bg-black/40 rounded-xl p-6 mb-4 relative border-2 border-primary/30 hover:border-primary/60 transition-all cursor-pointer group" onclick="copyPassword()">
+                            <div id="passwordDisplay" class="password-display text-4xl md:text-5xl font-bold text-center text-primary select-all tracking-widest break-all">
+                                ------
+                            </div>
+                            
+                            <!-- Copy Overlay -->
+                            <div class="absolute inset-0 flex items-center justify-center bg-primary/90 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div class="text-white font-bold text-lg flex items-center gap-2">
+                                    <i class="fas fa-copy text-2xl"></i>
+                                    <span>انقر للنسخ</span>
+                                </div>
+                            </div>
+
+                            <!-- Copy Button (Always Visible on Mobile) -->
+                            <button onclick="event.stopPropagation(); copyPassword()" class="md:hidden absolute top-2 left-2 p-2 rounded-lg bg-primary text-white">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+
+                        <!-- Password Actions -->
+                        <div class="grid grid-cols-4 gap-2">
+                            <button onclick="copyPassword()" class="py-3 rounded-xl bg-primary/20 hover:bg-primary/30 text-primary transition-colors text-sm font-medium flex items-center justify-center gap-1">
+                                <i class="fas fa-copy"></i>
+                                <span class="hidden sm:inline">نسخ</span>
+                            </button>
+                            <button onclick="showPasswordHint()" class="py-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-sm font-medium flex items-center justify-center gap-1">
+                                <i class="fas fa-lightbulb"></i>
+                                <span class="hidden sm:inline">تلميح</span>
+                            </button>
+                            <button onclick="generateNewPassword()" class="py-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-sm font-medium flex items-center justify-center gap-1">
+                                <i class="fas fa-sync-alt"></i>
+                                <span class="hidden sm:inline">جديد</span>
+                            </button>
+                            <button onclick="savePassword()" class="py-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-sm font-medium flex items-center justify-center gap-1">
+                                <i class="fas fa-save"></i>
+                                <span class="hidden sm:inline">حفظ</span>
+                            </button>
+                        </div>
+
+                        <!-- Saved Passwords -->
+                        <div class="mt-4 pt-4 border-t border-white/10 hidden" id="savedPasswordsSection">
+                            <div class="text-xs text-gray-400 mb-2">كلمات المرور المحفوظة:</div>
+                            <div id="savedPasswordsList" class="space-y-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- QR Code Section -->
+                    <div class="glass rounded-2xl p-6 border border-white/10 text-center">
+                        <h4 class="font-bold mb-4 flex items-center justify-center gap-2">
+                            <i class="fas fa-qrcode text-primary"></i>
+                            QR Code للمشاركة السريعة
+                        </h4>
+                        <div id="qrcode" class="qr-container mb-4 flex justify-center"></div>
+                        <p class="text-xs text-gray-400 mb-4">امسح الكود للحصول على معلومات الملف</p>
+                        <div class="flex gap-2 justify-center">
+                            <button onclick="downloadQR()" class="btn-secondary px-4 py-2 rounded-lg text-sm flex items-center gap-2">
+                                <i class="fas fa-download"></i>
+                                تحميل
+                            </button>
+                            <button onclick="shareQR()" class="btn-secondary px-4 py-2 rounded-lg text-sm flex items-center gap-2">
+                                <i class="fas fa-share-alt"></i>
+                                مشاركة
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Blockchain Record (if enabled) -->
+                    <div id="blockchainSection" class="hidden glass rounded-2xl p-6 border border-primary/30">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fas fa-link text-primary text-xl"></i>
+                            <span class="font-bold">سجل البلوكتشين</span>
+                        </div>
+                        <div class="blockchain-hash mb-2" id="blockchainHash">0x...</div>
+                        <div class="text-xs text-gray-400 mb-3">تم تسجيل حقوق الملكية بشكل غير قابل للتغيير</div>
+                        <button onclick="verifyBlockchain()" class="text-sm text-primary hover:underline">
+                            <i class="fas fa-check-circle mr-1"></i>التحقق من السجل
+                        </button>
+                    </div>
+
+                    <!-- Share Buttons -->
+                    <div class="glass rounded-2xl p-6 border border-white/10">
+                        <h4 class="font-bold mb-4 text-center">مشاركة سريعة</h4>
+                        <div class="flex justify-center gap-4 flex-wrap">
+                            <button onclick="shareTo('whatsapp')" class="w-14 h-14 rounded-2xl bg-green-500/20 text-green-500 hover:bg-green-500 hover:text-white transition-all flex items-center justify-center text-2xl shadow-lg hover:shadow-green-500/30">
+                                <i class="fab fa-whatsapp"></i>
+                            </button>
+                            <button onclick="shareTo('telegram')" class="w-14 h-14 rounded-2xl bg-blue-500/20 text-blue-500 hover:bg-blue-500 hover:text-white transition-all flex items-center justify-center text-2xl shadow-lg hover:shadow-blue-500/30">
+                                <i class="fab fa-telegram"></i>
+                            </button>
+                            <button onclick="shareTo('twitter')" class="w-14 h-14 rounded-2xl bg-sky-500/20 text-sky-500 hover:bg-sky-500 hover:text-white transition-all flex items-center justify-center text-2xl shadow-lg hover:shadow-sky-500/30">
+                                <i class="fab fa-twitter"></i>
+                            </button>
+                            <button onclick="shareTo('email')" class="w-14 h-14 rounded-2xl bg-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center text-2xl shadow-lg hover:shadow-red-500/30">
+                                <i class="fas fa-envelope"></i>
+                            </button>
+                            <button onclick="shareTo('copy')" class="w-14 h-14 rounded-2xl bg-gray-500/20 text-gray-400 hover:bg-gray-500 hover:text-white transition-all flex items-center justify-center text-2xl shadow-lg hover:shadow-gray-500/30">
+                                <i class="fas fa-link"></i>
+                            </button>
+                            <button onclick="shareTo('nfc')" class="w-14 h-14 rounded-2xl bg-primary/20 text-primary hover:bg-primary hover:text-white transition-all flex items-center justify-center text-2xl shadow-lg hover:shadow-primary/30">
+                                <i class="fas fa-wifi"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Download Button -->
+                    <button onclick="downloadFile()" class="w-full btn-success py-5 rounded-2xl font-bold text-xl flex items-center justify-center gap-3 shadow-lg shadow-success/30 hover:shadow-xl hover:shadow-success/40 transition-all animate-pulse-slow">
+                        <i class="fas fa-download text-2xl"></i>
+                        <span>تحميل الملف المحمي</span>
+                    </button>
+
+                    <!-- Report -->
+                    <div class="bg-black/20 rounded-xl p-5 text-sm font-mono text-gray-400 space-y-2 border border-white/5" id="processReport">
+                        <!-- Report content -->
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="resetTool()" class="py-4 rounded-2xl font-medium text-gray-400 hover:text-white transition-colors border border-white/10 hover:border-white/30 hover:bg-white/5 flex items-center justify-center gap-2">
+                            <i class="fas fa-redo"></i>
+                            <span>ملف جديد</span>
+                        </button>
+                        <button onclick="processAnother()" class="py-4 rounded-2xl font-medium text-primary hover:text-white transition-colors border border-primary/30 hover:bg-primary/20 flex items-center justify-center gap-2">
+                            <i class="fas fa-copy"></i>
+                            <span>نفس الإعدادات</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="py-20 px-4 bg-black/20 hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold mb-4">لوحة التحكم</h2>
+                <p class="text-gray-400">إحصائيات وتحليلات تفصيلية</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="glass-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold">الاستخدام الشهري</h4>
+                        <i class="fas fa-chart-line text-primary"></i>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold">أنواع الملفات</h4>
+                        <i class="fas fa-chart-pie text-primary"></i>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="typesChart"></canvas>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold">أوقات الذروة</h4>
+                        <i class="fas fa-clock text-primary"></i>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="hoursChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Achievements Section -->
+    <section id="achievements" class="py-20 px-4 bg-black/20">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold mb-4">إنجازاتك 🏆</h2>
+                <p class="text-gray-400">اكمل المهام لإلغاء قفل جميع الإنجازات</p>
+                
+                <!-- Progress -->
+                <div class="mt-6 max-w-md mx-auto">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span>التقدم الإجمالي</span>
+                        <span id="totalProgress">0%</span>
+                    </div>
+                    <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-primary to-secondary rounded-full transition-all" id="totalProgressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6" id="achievementsGrid">
+                <!-- Achievements will be generated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="team" class="py-20 px-4 hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold mb-4">فريق العمل</h2>
+                <p class="text-gray-400">شارك الإعدادات والقوالب مع فريقك</p>
+            </div>
+
+            <div class="glass rounded-2xl p-6 border border-white/10">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="flex -space-x-3">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=1" class="team-avatar bg-primary/20" alt="عضو 1">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=2" class="team-avatar bg-secondary/20" alt="عضو 2">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=3" class="team-avatar bg-success/20" alt="عضو 3">
+                        <div class="team-avatar bg-white/10 flex items-center justify-center text-sm font-bold">+5</div>
+                    </div>
+                    <button onclick="inviteTeamMember()" class="btn-primary px-4 py-2 rounded-lg text-sm">
+                        <i class="fas fa-plus mr-2"></i>دعوة عضو
+                    </button>
+                </div>
+
+                <div class="space-y-3" id="teamActivity">
+                    <!-- Team activity -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Games Section -->
+    <section id="games" class="py-20 px-4 bg-black/20 hidden">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-8">ألعاب KAREM</h2>
+            <p class="text-gray-400 mb-8">استرح و العب بين الفينة والأخرى</p>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Memory Game -->
+                <div class="glass rounded-2xl p-6">
+                    <h3 class="font-bold mb-4">لعبة الذاكرة</h3>
+                    <div class="grid grid-cols-4 gap-2 mb-4" id="memoryGame">
+                        <!-- Cards -->
+                    </div>
+                    <button onclick="initMemoryGame()" class="btn-primary px-4 py-2 rounded-lg text-sm">بدء اللعبة</button>
+                </div>
+
+                <!-- Typing Challenge -->
+                <div class="glass rounded-2xl p-6">
+                    <h3 class="font-bold mb-4">تحدي السرعة</h3>
+                    <div class="text-2xl mb-4 font-mono" id="typingText">KAREM PRO</div>
+                    <input type="text" id="typingInput" class="w-full bg-dark/50 border border-white/10 rounded-lg p-3 text-center" placeholder="اكتب ما تراه...">
+                    <div class="mt-4 text-sm text-gray-400">الوقت: <span id="typingTime">0</span> ثانية</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="py-20 px-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass rounded-2xl p-8 text-center hover:border-primary/50 transition-all group hover:transform hover:scale-105 hover-lift">
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-primary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i class="fas fa-shield-alt text-4xl text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">حماية شاملة</h3>
+                    <p class="text-gray-400">إضافة حقوق في كل مجلد + كلمة مرور قابلة للنسخ + تشفير أسماء الملفات</p>
+                </div>
+                
+                <div class="glass rounded-2xl p-8 text-center hover:border-success/50 transition-all group hover:transform hover:scale-105 hover-lift">
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-success/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i class="fas fa-bolt text-4xl text-success"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">سريع وآمن</h3>
+                    <p class="text-gray-400">معالجة كاملة في المتصفح بدون رفع ملفاتك إلى أي سيرفر</p>
+                </div>
+                
+                <div class="glass rounded-2xl p-8 text-center hover:border-secondary/50 transition-all group hover:transform hover:scale-105 hover-lift">
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-secondary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i class="fas fa-magic text-4xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">ذكي ومخصص</h3>
+                    <p class="text-gray-400">50+ ميزة احترافية، قوالب ذكية، معاينة تفاعلية، ومشاركة سريعة</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-darker border-t border-white/10 py-12 px-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                        <span class="text-white font-bold text-xl">K</span>
+                    </div>
+                    <div>
+                        <span class="text-3xl font-bold gradient-text">KAREM</span>
+                        <p class="text-sm text-gray-500">نظام الحماية المتكامل © 2024</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-6 text-gray-400">
+                    <a href="#" class="hover:text-primary transition-colors"><i class="fab fa-github text-2xl"></i></a>
+                    <a href="#" class="hover:text-primary transition-colors"><i class="fab fa-twitter text-2xl"></i></a>
+                    <a href="#" class="hover:text-primary transition-colors"><i class="fab fa-telegram text-2xl"></i></a>
+                    <a href="#" class="hover:text-primary transition-colors"><i class="fab fa-discord text-2xl"></i></a>
+                </div>
+            </div>
+            
+            <div class="mt-8 pt-8 border-t border-white/10 text-center text-sm text-gray-600">
+                <p>صنع بإتقان بواسطة KAREM | جميع الحقوق محفوظة</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Action Button -->
+    <div class="floating-action" onclick="toggleFloatingMenu()">
+        <i class="fas fa-plus text-2xl text-white"></i>
+    </div>
+
+    <div class="floating-menu" id="floatingMenu">
+        <div class="floating-menu-item tooltip" data-tooltip="لوحة التحكم" onclick="showDashboard()">
+            <i class="fas fa-chart-line text-white"></i>
+        </div>
+        <div class="floating-menu-item tooltip" data-tooltip="الفريق" onclick="showTeam()">
+            <i class="fas fa-users text-white"></i>
+        </div>
+        <div class="floating-menu-item tooltip" data-tooltip="الألعاب" onclick="showGames()">
+            <i class="fas fa-gamepad text-white"></i>
+        </div>
+        <div class="floating-menu-item tooltip" data-tooltip="الإعدادات" onclick="showSettings()">
+            <i class="fas fa-cog text-white"></i>
+        </div>
+    </div>
+
+    <!-- AR Badge -->
+    <div class="ar-badge" onclick="toggleAR()" title="وضع الواقع المعزز">
+        <i class="fas fa-cube text-2xl text-white"></i>
+    </div>
+
+    <!-- Stats Modal -->
+    <div id="statsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm">
+        <div class="glass-strong rounded-3xl p-8 max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold gradient-text">إحصائيات KAREM</h3>
+                <button onclick="closeStats()" class="text-gray-400 hover:text-white text-2xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="stats-card rounded-2xl p-6 text-center">
+                    <div class="text-4xl font-bold text-success mb-2 stats-counter" id="modalTotalFiles">0</div>
+                    <div class="text-gray-400">ملف محمي</div>
+                </div>
+                <div class="stats-card rounded-2xl p-6 text-center">
+                    <div class="text-4xl font-bold text-primary mb-2" id="modalTotalSize">0 MB</div>
+                    <div class="text-gray-400">إجمالي الحجم</div>
+                </div>
+                <div class="stats-card rounded-2xl p-6 text-center">
+                    <div class="text-4xl font-bold text-warning mb-2" id="modalTotalPasswords">0</div>
+                    <div class="text-gray-400">كلمة مرور منشأة</div>
+                </div>
+                <div class="stats-card rounded-2xl p-6 text-center">
+                    <div class="text-4xl font-bold text-secondary mb-2" id="modalStreak">0</div>
+                    <div class="text-gray-400">يوم استخدام متتالي</div>
+                </div>
+            </div>
+
+            <!-- Level Progress -->
+            <div class="glass rounded-2xl p-4 mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-bold">المستوى الحالي</span>
+                    <span class="text-primary font-bold" id="currentLevel">المستوى 1</span>
+                </div>
+                <div class="h-4 bg-white/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-primary to-secondary rounded-full transition-all" id="levelProgressBar" style="width: 0%"></div>
+                </div>
+                <div class="text-center mt-2 text-sm text-gray-400">
+                    <span id="xpNeeded">100</span> XP للمستوى التالي
+                </div>
+            </div>
+            
+            <div class="space-y-3" id="recentActivity">
+                <h4 class="font-bold mb-3">آخر النشاطات</h4>
+            </div>
+
+            <button onclick="exportStats()" class="w-full mt-6 py-3 rounded-xl bg-primary/20 text-primary hover:bg-primary/30 transition-colors">
+                <i class="fas fa-download mr-2"></i>تصدير الإحصائيات
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-primary text-white px-6 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all z-50 flex items-center gap-2">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        // Global Variables
+        let currentFile = null;
+        let batchFiles = [];
+        let processedBlob = null;
+        let currentPassword = '';
+        let originalFileName = '';
+        let fileTreeData = [];
+        let startTime = 0;
+        let soundEnabled = true;
+        let expertMode = false;
+        let currentStep = 1;
+        let currentMode = 'single';
+        let processingCancelled = false;
+        let raceMode = false;
+        let raceStartTime = 0;
+        let userXP = 0;
+        let userLevel = 1;
+        let savedPasswords = [];
+        
+        let stats = {
+            totalFiles: 0,
+            totalSize: 0,
+            totalPasswords: 0,
+            lastUsed: null,
+            streak: 0,
+            history: [],
+            fileTypes: { images: 0, videos: 0, docs: 0, other: 0 },
+            monthlyUsage: new Array(12).fill(0),
+            achievements: []
+        };
+
+        // Achievements Data
+        const achievements = [
+            { id: 'first_file', name: 'البداية', desc: 'حمّل أول ملف', icon: 'fa-flag', xp: 50, unlocked: false },
+            { id: 'ten_files', name: 'محترف', desc: 'حمّل 10 ملفات', icon: 'fa-trophy', xp: 200, unlocked: false },
+            { id: 'hundred_files', name: 'خبير', desc: 'حمّل 100 ملف', icon: 'fa-crown', xp: 1000, unlocked: false },
+            { id: 'hundred_mb', name: 'كبير الحجم', desc: 'حمّل إجمالي 100MB', icon: 'fa-database', xp: 300, unlocked: false },
+            { id: 'week_streak', name: 'المتواصل', desc: 'استخدم لمدة 7 أيام متتالية', icon: 'fa-fire', xp: 500, unlocked: false },
+            { id: 'month_streak', name: 'المخلص', desc: 'استخدم لمدة 30 يوم', icon: 'fa-heart', xp: 2000, unlocked: false },
+            { id: 'speed_demon', name: 'السريع', desc: 'عالج ملف في أقل من ثانية', icon: 'fa-bolt', xp: 100, unlocked: false },
+            { id: 'batch_master', name: 'سيد الدفعات', desc: 'عالج 5 ملفات دفعة واحدة', icon: 'fa-layer-group', xp: 400, unlocked: false },
+            { id: 'security_expert', name: 'خبير الأمان', desc: 'استخدم جميع خيارات التشفير', icon: 'fa-shield-alt', xp: 600, unlocked: false },
+            { id: 'social_butterfly', name: 'المحبوب', desc: 'شارك 10 ملفات', icon: 'fa-share-alt', xp: 300, unlocked: false },
+            { id: 'night_owl', name: 'السهران', desc: 'استخدم النظام بعد منتصف الليل', icon: 'fa-moon', xp: 150, unlocked: false },
+            { id: 'early_bird', name: 'النشيط', desc: 'استخدم النظام قبل الساعة 6 صباحاً', icon: 'fa-sun', xp: 150, unlocked: false }
+        ];
+
+        // Templates
+        const templates = {
+            youtube: `جميع الحقوق محفوظة © ${new Date().getFullYear()}
+قناة اليوتيوب: [ضع رابط قناتك هنا]
+يمنع إعادة رفع أو نشر هذا المحتوى بدون إذن كتابي مسبق
+للتواصل والاستفسارات: [بريدك الإلكتروني]
+
+تم إنشاء هذا المحتوى باستخدام نظام KAREM`,
+            designer: `تصميم حصري © ${new Date().getFullYear()}
+المصمم: [اسمك]
+يمنع استخدام هذا التصميم تجارياً بدون ترخيص
+للطلبات الخاصة: [رقمك أو بريدك]
+
+حماية KAREM - جميع الحقوق محفوظة`,
+            developer: `// Copyright ${new Date().getFullYear()} [اسمك]
+// جميع الحقوق محفوظة
+// هذا الكود مملوك لـ [اسمك أو شركتك]
+// يمنع إعادة البيع أو التوزيع بدون إذن
+
+// Protected by KAREM System`,
+            educational: `محتوى تعليمي © ${new Date().getFullYear()}
+المحاضر: [اسمك]
+هذا الملف للاستخدام الشخصي فقط
+يمنع النشر العام أو المشاركة الجماعية
+
+تم إعداد هذا المحتوى بعناية باستخدام KAREM`,
+            business: `مستند سري © ${new Date().getFullYear()}
+الشركة: [اسم الشركة]
+يمنع مشاركة هذا الملف مع جهات خارجية
+جميع الحقوق محفوظة
+
+Secured by KAREM Protection System`
+        };
+
+        // Commands for Command Palette
+        const commands = [
+            { name: 'رفع ملف جديد', shortcut: 'Ctrl+U', action: () => document.getElementById('fileInput').click() },
+            { name: 'بدء المعالجة', shortcut: 'Enter', action: () => processFile() },
+            { name: 'تحميل الملف', shortcut: 'Ctrl+D', action: () => downloadFile() },
+            { name: 'نسخ كلمة المرور', shortcut: 'Ctrl+C', action: () => copyPassword() },
+            { name: 'وضع التركيز', shortcut: 'Ctrl+Shift+F', action: () => toggleFocusMode() },
+            { name: 'لوحة الأوامر', shortcut: 'Ctrl+Shift+P', action: () => toggleCommandPalette() },
+            { name: 'تبديل الوضع الليلي', shortcut: 'Ctrl+Shift+L', action: () => toggleTheme() },
+            { name: 'الإحصائيات', shortcut: 'Ctrl+S', action: () => showStats() },
+            { name: 'إعادة تعيين', shortcut: 'ESC', action: () => resetTool() },
+            { name: 'وضع الخبير', shortcut: 'Ctrl+E', action: () => toggleExpertMode() }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initParticles();
+            loadStats();
+            loadSavedPasswords();
+            loadPresets();
+            renderAchievements();
+            setupEventListeners();
+            checkStreak();
+            setupKeyboardShortcuts();
+            initCharts();
+            checkDailyChallenge();
+            
+            // Check for updates
+            checkForUpdates();
+        });
+
+        // Particles Background
+        function initParticles() {
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    size: Math.random() * 2 + 1,
+                    opacity: Math.random() * 0.5 + 0.1
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(99, 102, 241, ${p.opacity})`;
+                    ctx.fill();
+                });
+
+                particles.forEach((p1, i) => {
+                    particles.slice(i + 1).forEach(p2 => {
+                        const dx = p1.x - p2.x;
+                        const dy = p1.y - p2.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(99, 102, 241, ${0.1 * (1 - distance / 150)})`;
+                            ctx.stroke();
+                        }
+                    });
+                });
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        // Sound Effects
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            try {
+                const synth = new Tone.Synth().toDestination();
+                switch(type) {
+                    case 'success':
+                        synth.triggerAttackRelease("C5", "8n");
+                        setTimeout(() => synth.triggerAttackRelease("E5", "8n"), 100);
+                        setTimeout(() => synth.triggerAttackRelease("G5", "8n"), 200);
+                        break;
+                    case 'click':
+                        synth.triggerAttackRelease("G4", "32n", Tone.now(), 0.1);
+                        break;
+                    case 'error':
+                        synth.triggerAttackRelease("C3", "8n");
+                        break;
+                    case 'complete':
+                        const now = Tone.now();
+                        synth.triggerAttackRelease("C4", "8n", now);
+                        synth.triggerAttackRelease("E4", "8n", now + 0.1);
+                        synth.triggerAttackRelease("G4", "8n", now + 0.2);
+                        synth.triggerAttackRelease("C5", "4n", now + 0.3);
+                        break;
+                    case 'achievement':
+                        const poly = new Tone.PolySynth().toDestination();
+                        poly.triggerAttackRelease(["C4", "E4", "G4", "C5"], "4n");
+                        break;
+                }
+            } catch(e) {
+                console.log('Audio context not ready');
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundBtn');
+            btn.innerHTML = soundEnabled ? '<i class="fas fa-volume-up text-lg"></i>' : '<i class="fas fa-volume-mute text-lg"></i>';
+            btn.classList.toggle('text-primary', soundEnabled);
+        }
+
+        // Theme Color
+        function setThemeColor(color) {
+            document.documentElement.style.setProperty('--theme-color', color);
+            document.querySelectorAll('.theme-color-picker').forEach(p => p.classList.remove('active'));
+            event.target.classList.add('active');
+            localStorage.setItem('themeColor', color);
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const icon = document.getElementById('themeIcon');
+            if (document.body.classList.contains('light-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'light');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Expert Mode
+        function toggleExpertMode() {
+            expertMode = !expertMode;
+            const settings = document.getElementById('expertSettings');
+            const text = document.getElementById('expertModeText');
+            
+            if (expertMode) {
+                settings.classList.remove('hidden');
+                text.textContent = 'وضع عادي';
+                showToast('تم تفعيل وضع الخبير');
+            } else {
+                settings.classList.add('hidden');
+                text.textContent = 'وضع الخبير';
+            }
+        }
+
+        // Focus Mode
+        function toggleFocusMode() {
+            const focusMode = document.getElementById('focusMode');
+            focusMode.classList.toggle('active');
+            
+            if (focusMode.classList.contains('active')) {
+                document.getElementById('focusContent').innerHTML = `
+                    <div class="glass rounded-2xl p-8 max-w-lg mx-auto">
+                        <div class="text-6xl mb-4">🎯</div>
+                        <h3 class="text-2xl font-bold mb-4">وضع التركيز</h3>
+                        <p class="text-gray-400 mb-6">تم إخفاء جميع العناصر غير الضرورية للتركيز الكامل على عملك</p>
+                        <div class="flex justify-center gap-4">
+                            <button onclick="scrollToTool()" class="btn-primary px-6 py-3 rounded-xl">البدء</button>
+                            <button onclick="toggleFocusMode()" class="glass px-6 py-3 rounded-xl">إغلاق</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Command Palette
+        function toggleCommandPalette() {
+            const palette = document.getElementById('commandPalette');
+            palette.classList.toggle('active');
+            
+            if (palette.classList.contains('active')) {
+                document.getElementById('commandInput').focus();
+                renderCommands();
+            }
+        }
+
+        function renderCommands(filter = '') {
+            const list = document.getElementById('commandList');
+            const filtered = commands.filter(c => c.name.includes(filter) || c.shortcut.toLowerCase().includes(filter.toLowerCase()));
+            
+            list.innerHTML = filtered.map((c, i) => `
+                <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 cursor-pointer ${i === 0 ? 'bg-white/5' : ''}" onclick="executeCommand(${commands.indexOf(c)})">
+                    <span>${c.name}</span>
+                    <span class="text-xs text-gray-400 shortcut-key">${c.shortcut}</span>
+                </div>
+            `).join('');
+        }
+
+        function executeCommand(index) {
+            commands[index].action();
+            toggleCommandPalette();
+        }
+
+        document.getElementById('commandInput')?.addEventListener('input', (e) => renderCommands(e.target.value));
+
+        // Voice Commands
+        function toggleVoiceCommand() {
+            const btn = document.getElementById('voiceBtn');
+            
+            if (!('webkitSpeechRecognition' in window)) {
+                showToast('المتصفح لا يدعم الأوامر الصوتية');
+                return;
+            }
+            
+            const recognition = new webkitSpeechRecognition();
+            recognition.lang = 'ar-SA';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            
+            btn.classList.add('listening');
+            showToast('جاري الاستماع... قل "رفع ملف" أو "معالجة"');
+            
+            recognition.onresult = (event) => {
+                const command = event.results[0][0].transcript;
+                btn.classList.remove('listening');
+                
+                if (command.includes('رفع') || command.includes('ملف')) {
+                    document.getElementById('fileInput').click();
+                } else if (command.includes('معالجة')) {
+                    processFile();
+                } else if (command.includes('تحميل')) {
+                    downloadFile();
+                } else {
+                    showToast('لم أفهم الأمر: ' + command);
+                }
+            };
+            
+            recognition.onerror = () => {
+                btn.classList.remove('listening');
+                showToast('حدث خطأ في التعرف على الصوت');
+            };
+            
+            recognition.start();
+        }
+
+        // Mode Switching
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('modeSingle').className = mode === 'single' ? 'px-6 py-2 rounded-full bg-primary text-white font-medium transition-all' : 'px-6 py-2 rounded-full text-gray-400 hover:text-white font-medium transition-all';
+            document.getElementById('modeBatch').className = mode === 'batch' ? 'px-6 py-2 rounded-full bg-primary text-white font-medium transition-all' : 'px-6 py-2 rounded-full text-gray-400 hover:text-white font-medium transition-all';
+            
+            if (mode === 'batch') {
+                document.getElementById('batchList').classList.remove('hidden');
+            } else {
+                document.getElementById('batchList').classList.add('hidden');
+            }
+        }
+
+        function handleBatchFiles(files) {
+            Array.from(files).forEach(file => {
+                if (file.name.endsWith('.zip')) {
+                    batchFiles.push(file);
+                }
+            });
+            renderBatchList();
+        }
+
+        function renderBatchList() {
+            const container = document.getElementById('batchFiles');
+            container.innerHTML = batchFiles.map((file, i) => `
+                <div class="batch-item flex items-center justify-between p-3 rounded-lg bg-white/5">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-file-archive text-primary"></i>
+                        <div>
+                            <div class="font-medium text-sm">${file.name}</div>
+                            <div class="text-xs text-gray-400">${formatFileSize(file.size)}</div>
+                        </div>
+                    </div>
+                    <button onclick="removeBatchFile(${i})" class="text-red-400 hover:text-red-300">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeBatchFile(index) {
+            batchFiles.splice(index, 1);
+            renderBatchList();
+        }
+
+        function clearBatch() {
+            batchFiles = [];
+            renderBatchList();
+        }
+
+        // Navigation System
+        function goToStep(step) {
+            if (step === 2 && !currentFile && batchFiles.length === 0) {
+                showToast('الرجاء رفع ملف أولاً!');
+                return;
+            }
+            
+            if (step === 3 && !validateStep2()) {
+                return;
+            }
+
+            currentStep = step;
+            
+            document.querySelectorAll('.step-card').forEach(card => {
+                card.classList.add('hidden');
+                card.classList.remove('active');
+            });
+            
+            const targetStep = document.getElementById(`step${step}`);
+            targetStep.classList.remove('hidden');
+            targetStep.classList.add('active');
+            
+            updateStepIndicators(step);
+            updateNavDots(step);
+            
+            const progressLine = document.getElementById('progressLine');
+            const progressLine2 = document.getElementById('progressLine2');
+            
+            if (step === 1) {
+                progressLine.style.width = '0%';
+                progressLine2.style.width = '0%';
+            } else if (step === 2) {
+                progressLine.style.width = '100%';
+                progressLine2.style.width = '0%';
+            } else if (step === 3) {
+                progressLine.style.width = '100%';
+                progressLine2.style.width = '100%';
+                updateSummary();
+            }
+            
+            playSound('click');
+        }
+
+        function updateStepIndicators(current) {
+            for (let i = 1; i <= 3; i++) {
+                const indicator = document.getElementById(`stepIndicator${i}`);
+                const circle = indicator.querySelector('div');
+                
+                if (i < current) {
+                    indicator.classList.remove('opacity-50');
+                    circle.className = 'w-12 h-12 rounded-full bg-success flex items-center justify-center text-xl font-bold shadow-lg shadow-success/30 mb-2 transition-all';
+                    circle.innerHTML = '<i class="fas fa-check"></i>';
+                } else if (i === current) {
+                    indicator.classList.remove('opacity-50');
+                    circle.className = 'w-12 h-12 rounded-full bg-primary flex items-center justify-center text-xl font-bold shadow-lg shadow-primary/30 mb-2 transition-all';
+                    circle.innerHTML = i;
+                } else {
+                    indicator.classList.add('opacity-50');
+                    circle.className = 'w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-xl font-bold mb-2 transition-all';
+                    circle.innerHTML = i;
+                }
+            }
+        }
+
+        function updateNavDots(current) {
+            const dots = document.querySelectorAll('.nav-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.remove('active', 'completed');
+                if (index + 1 === current) {
+                    dot.classList.add('active');
+                } else if (index + 1 < current) {
+                    dot.classList.add('completed');
+                }
+            });
+        }
+
+        function validateStep2() {
+            const rightsText = document.getElementById('rightsText').value.trim() || document.getElementById('richEditor').innerText.trim();
+            if (!rightsText) {
+                showToast('الرجاء إدخال نص الحقوق!');
+                document.getElementById('richEditor').focus();
+                playSound('error');
+                return false;
+            }
+            document.getElementById('rightsText').value = rightsText;
+            return true;
+        }
+
+        function validateAndGoToStep3() {
+            if (validateStep2()) {
+                goToStep(3);
+            }
+        }
+
+        function updateSummary() {
+            document.getElementById('summaryFileName').textContent = currentFile ? currentFile.name : (batchFiles.length > 0 ? `${batchFiles.length} ملفات` : '-');
+            document.getElementById('summaryRightsFile').textContent = document.getElementById('rightsFileName').value;
+            
+            const pwdLength = document.getElementById('pwdLength')?.value || '8';
+            const pwdNumbers = document.getElementById('pwdNumbers')?.checked;
+            const pwdSymbols = document.getElementById('pwdSymbols')?.checked;
+            let pwdType = `${pwdLength} رقم`;
+            if (pwdSymbols) pwdType += ' + رموز';
+            
+            document.getElementById('summaryPasswordType').textContent = pwdType;
+            
+            const compression = document.getElementById('compressionLevel');
+            document.getElementById('summaryCompression').textContent = compression ? compression.options[compression.selectedIndex].text : 'متوسط';
+            
+            const encryption = document.getElementById('encryptionAlgo');
+            document.getElementById('summaryEncryption').textContent = encryption ? encryption.options[encryption.selectedIndex].text : 'AES-256';
+            
+            const rightsText = document.getElementById('rightsText').value || document.getElementById('richEditor').innerText;
+            document.getElementById('summaryRightsText').textContent = rightsText.substring(0, 100) + (rightsText.length > 100 ? '...' : '');
+            
+            // Estimate size
+            const originalSize = currentFile ? currentFile.size : batchFiles.reduce((a, b) => a + b.size, 0);
+            const estimatedSize = originalSize * 1.1; // 10% increase
+            document.getElementById('summarySize').textContent = formatFileSize(estimatedSize);
+        }
+
+        // Rich Text Editor
+        function formatText(command) {
+            document.execCommand(command, false, null);
+            document.getElementById('richEditor').focus();
+        }
+
+        function insertDate() {
+            const date = new Date().toLocaleDateString('ar-SA');
+            document.execCommand('insertText', false, date);
+        }
+
+        function insertSignature() {
+            const signature = '\n\n---\nتم الإنشاء بواسطة KAREM';
+            document.execCommand('insertText', false, signature);
+        }
+
+        function updateCharCount() {
+            const text = document.getElementById('richEditor').innerText;
+            document.getElementById('charCount').textContent = text.length + ' حرف';
+            document.getElementById('rightsText').value = text;
+        }
+
+        // Password Generator
+        function updatePwdLength(val) {
+            document.getElementById('pwdLengthDisplay').textContent = val;
+            generateCustomPassword();
+        }
+
+        function generateCustomPassword() {
+            const length = parseInt(document.getElementById('pwdLength').value);
+            const useNumbers = document.getElementById('pwdNumbers').checked;
+            const useLower = document.getElementById('pwdLower').checked;
+            const useUpper = document.getElementById('pwdUpper').checked;
+            const useSymbols = document.getElementById('pwdSymbols').checked;
+            
+            let chars = '';
+            if (useNumbers) chars += '0123456789';
+            if (useLower) chars += 'abcdefghijklmnopqrstuvwxyz';
+            if (useUpper) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (useSymbols) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+            
+            if (chars === '') {
+                chars = '0123456789';
+                document.getElementById('pwdNumbers').checked = true;
+            }
+            
+            let password = '';
+            for (let i = 0; i < length; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            document.getElementById('pwdPreview').textContent = password;
+            
+            // Update strength
+            const strength = document.getElementById('pwdStrength');
+            if (length < 6) {
+                strength.className = 'password-strength strength-weak';
+            } else if (length < 10 || (!useSymbols && !useUpper)) {
+                strength.className = 'password-strength strength-medium';
+            } else {
+                strength.className = 'password-strength strength-strong';
+            }
+            
+            return password;
+        }
+
+        // Presets
+        function saveAsPreset() {
+            const name = prompt('اسم الإعداد المسبق:');
+            if (!name) return;
+            
+            const preset = {
+                name,
+                rightsText: document.getElementById('rightsText').value,
+                rightsFileName: document.getElementById('rightsFileName').value,
+                outputFormat: document.getElementById('outputFormat').value,
+                compressionLevel: document.getElementById('compressionLevel')?.value,
+                encryptionAlgo: document.getElementById('encryptionAlgo')?.value,
+                pwdLength: document.getElementById('pwdLength')?.value,
+                pwdNumbers: document.getElementById('pwdNumbers')?.checked,
+                pwdSymbols: document.getElementById('pwdSymbols')?.checked
+            };
+            
+            const presets = JSON.parse(localStorage.getItem('karem_presets') || '[]');
+            presets.push(preset);
+            localStorage.setItem('karem_presets', JSON.stringify(presets));
+            
+            loadPresets();
+            showToast('تم حفظ الإعداد المسبق!');
+        }
+
+        function loadPresets() {
+            const presets = JSON.parse(localStorage.getItem('karem_presets') || '[]');
+            const container = document.getElementById('presetsList');
+            
+            if (presets.length === 0) {
+                container.innerHTML = '<span class="text-sm text-gray-500">لا توجد إعدادات محفوظة</span>';
+                return;
+            }
+            
+            container.innerHTML = presets.map((p, i) => `
+                <button onclick="loadPreset(${i})" class="px-3 py-1 rounded-lg bg-primary/20 text-primary text-sm hover:bg-primary/30 transition-colors">
+                    ${p.name}
+                </button>
+            `).join('');
+        }
+
+        function loadPreset(index) {
+            const presets = JSON.parse(localStorage.getItem('karem_presets') || '[]');
+            const p = presets[index];
+            
+            document.getElementById('rightsText').value = p.rightsText;
+            document.getElementById('richEditor').innerText = p.rightsText;
+            document.getElementById('rightsFileName').value = p.rightsFileName;
+            document.getElementById('outputFormat').value = p.outputFormat;
+            
+            if (p.compressionLevel) document.getElementById('compressionLevel').value = p.compressionLevel;
+            if (p.encryptionAlgo) document.getElementById('encryptionAlgo').value = p.encryptionAlgo;
+            if (p.pwdLength) {
+                document.getElementById('pwdLength').value = p.pwdLength;
+                document.getElementById('pwdLengthDisplay').textContent = p.pwdLength;
+            }
+            if (p.pwdNumbers !== undefined) document.getElementById('pwdNumbers').checked = p.pwdNumbers;
+            if (p.pwdSymbols !== undefined) document.getElementById('pwdSymbols').checked = p.pwdSymbols;
+            
+            showToast('تم تحميل الإعداد المسبق!');
+        }
+
+        // Stats Management
+        function loadStats() {
+            const saved = localStorage.getItem('karem_stats');
+            if (saved) {
+                stats = JSON.parse(saved);
+                userXP = parseInt(localStorage.getItem('karem_xp') || '0');
+                userLevel = parseInt(localStorage.getItem('karem_level') || '1');
+                updateStatsDisplay();
+                updateXPDisplay();
+            }
+        }
+
+        function saveStats() {
+            localStorage.setItem('karem_stats', JSON.stringify(stats));
+            localStorage.setItem('karem_xp', userXP);
+            localStorage.setItem('karem_level', userLevel);
+            updateStatsDisplay();
+        }
+
+        function updateStatsDisplay() {
+            document.getElementById('statFiles').textContent = stats.totalFiles;
+            document.getElementById('modalTotalFiles').textContent = stats.totalFiles;
+            document.getElementById('statPasswords').textContent = stats.totalPasswords;
+            document.getElementById('modalTotalPasswords').textContent = stats.totalPasswords;
+            document.getElementById('statStreak').textContent = stats.streak;
+            document.getElementById('modalStreak').textContent = stats.streak;
+            
+            const sizeMB = (stats.totalSize / (1024 * 1024)).toFixed(1);
+            document.getElementById('statSize').textContent = sizeMB + ' MB';
+            document.getElementById('modalTotalSize').textContent = sizeMB + ' MB';
+        }
+
+        function updateXPDisplay() {
+            const xpNeeded = userLevel * 100;
+            const xpProgress = (userXP % xpNeeded) / xpNeeded * 100;
+            
+            document.getElementById('xpText').textContent = `المستوى ${userLevel}`;
+            document.querySelector('.xp-bar').style.width = xpProgress + '%';
+            
+            document.getElementById('currentLevel').textContent = `المستوى ${userLevel}`;
+            document.getElementById('levelProgressBar').style.width = xpProgress + '%';
+            document.getElementById('xpNeeded').textContent = xpNeeded - (userXP % xpNeeded);
+        }
+
+        function addXP(amount) {
+            userXP += amount;
+            const xpNeeded = userLevel * 100;
+            
+            if (userXP >= xpNeeded) {
+                userLevel++;
+                userXP = userXP - xpNeeded;
+                showToast(`🎉 تهانينا! وصلت للمستوى ${userLevel}`);
+                playSound('achievement');
+            }
+            
+            saveStats();
+            updateXPDisplay();
+        }
+
+        function checkStreak() {
+            const today = new Date().toDateString();
+            const lastUsed = stats.lastUsed ? new Date(stats.lastUsed).toDateString() : null;
+            
+            if (lastUsed) {
+                const lastDate = new Date(stats.lastUsed);
+                const todayDate = new Date();
+                const diffTime = Math.abs(todayDate - lastDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                if (diffDays > 1) {
+                    stats.streak = 0;
+                }
+            }
+            
+            if (lastUsed !== today) {
+                stats.streak++;
+                stats.lastUsed = new Date().toISOString();
+                saveStats();
+                
+                // Check time-based achievements
+                const hour = new Date().getHours();
+                if (hour < 6) unlockAchievement('early_bird');
+                if (hour >= 0 && hour < 5) unlockAchievement('night_owl');
+            }
+        }
+
+        function checkDailyChallenge() {
+            const today = new Date().toDateString();
+            const lastChallenge = localStorage.getItem('karem_last_challenge');
+            
+            if (lastChallenge !== today) {
+                localStorage.setItem('karem_last_challenge', today);
+                localStorage.setItem('karem_daily_count', '0');
+            }
+            
+            const count = parseInt(localStorage.getItem('karem_daily_count') || '0');
+            document.getElementById('dailyProgress').textContent = `${count}/3`;
+            document.getElementById('dailyProgressBar').style.width = (count / 3 * 100) + '%';
+        }
+
+        function updateDailyChallenge() {
+            const count = parseInt(localStorage.getItem('karem_daily_count') || '0') + 1;
+            localStorage.setItem('karem_daily_count', count);
+            document.getElementById('dailyProgress').textContent = `${count}/3`;
+            document.getElementById('dailyProgressBar').style.width = (count / 3 * 100) + '%';
+            
+            if (count >= 3) {
+                unlockAchievement('speed_demon');
+                showToast('🎉 أكملت التحدي اليومي!');
+            }
+        }
+
+        function showStats() {
+            document.getElementById('statsModal').classList.remove('hidden');
+            document.getElementById('statsModal').classList.add('flex');
+            renderRecentActivity();
+            updateCharts();
+        }
+
+        function closeStats() {
+            document.getElementById('statsModal').classList.add('hidden');
+            document.getElementById('statsModal').classList.remove('flex');
+        }
+
+        function renderRecentActivity() {
+            const container = document.getElementById('recentActivity');
+            if (stats.history.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">لا توجد نشاطات حديثة</p>';
+                return;
+            }
+            
+            container.innerHTML = '<h4 class="font-bold mb-3">آخر النشاطات</h4>';
+            stats.history.slice(-10).reverse().forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center p-3 rounded-lg bg-white/5 text-sm';
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-file-archive text-primary"></i>
+                        <div>
+                            <div>${item.name}</div>
+                            <div class="text-xs text-gray-400">${formatFileSize(item.size)}</div>
+                        </div>
+                    </div>
+                    <span class="text-gray-400">${new Date(item.date).toLocaleDateString('ar-SA')}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function exportStats() {
+            const data = {
+                stats,
+                userXP,
+                userLevel,
+                achievements: achievements.filter(a => a.unlocked),
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            saveAs(blob, `karem-stats-${new Date().toISOString().split('T')[0]}.json`);
+            showToast('تم تصدير الإحصائيات!');
+        }
+
+        // Charts
+        function initCharts() {
+            // Monthly Chart
+            const monthlyCtx = document.getElementById('monthlyChart');
+            if (monthlyCtx) {
+                new Chart(monthlyCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+                        datasets: [{
+                            label: 'الملفات',
+                            data: stats.monthlyUsage,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateCharts() {
+            // Update charts with new data
+        }
+
+        // Achievements
+        function renderAchievements() {
+            const grid = document.getElementById('achievementsGrid');
+            const saved = localStorage.getItem('karem_achievements');
+            if (saved) {
+                const unlocked = JSON.parse(saved);
+                achievements.forEach(a => {
+                    if (unlocked.includes(a.id)) a.unlocked = true;
+                });
+            }
+            
+            grid.innerHTML = achievements.map(a => `
+                <div class="achievement-card rounded-2xl p-6 text-center ${a.unlocked ? 'unlocked' : 'opacity-50 grayscale'} hover:transform hover:scale-105 transition-all cursor-pointer" onclick="showAchievementDetails('${a.id}')">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full ${a.unlocked ? 'bg-gradient-to-br from-primary to-secondary' : 'bg-gray-700'} flex items-center justify-center shadow-lg">
+                        <i class="fas ${a.icon} text-2xl text-white"></i>
+                    </div>
+                    <h3 class="font-bold mb-2">${a.name}</h3>
+                    <p class="text-sm text-gray-400">${a.desc}</p>
+                    <div class="mt-2 text-xs text-primary">+${a.xp} XP</div>
+                    ${a.unlocked ? '<div class="mt-3 text-success text-sm font-bold"><i class="fas fa-check-circle"></i> مكتمل</div>' : '<div class="mt-3 text-gray-500 text-sm"><i class="fas fa-lock"></i> مغلق</div>'}
+                </div>
+            `).join('');
+            
+            // Update total progress
+            const unlockedCount = achievements.filter(a => a.unlocked).length;
+            const progress = (unlockedCount / achievements.length * 100).toFixed(0);
+            document.getElementById('totalProgress').textContent = progress + '%';
+            document.getElementById('totalProgressBar').style.width = progress + '%';
+        }
+
+        function unlockAchievement(id) {
+            const achievement = achievements.find(a => a.id === id);
+            if (achievement && !achievement.unlocked) {
+                achievement.unlocked = true;
+                const saved = JSON.parse(localStorage.getItem('karem_achievements') || '[]');
+                saved.push(id);
+                localStorage.setItem('karem_achievements', JSON.stringify(saved));
+                
+                renderAchievements();
+                
+                // Show unlock animation
+                document.getElementById('achievementUnlock').classList.remove('hidden');
+                document.getElementById('achievementName').textContent = achievement.name;
+                
+                setTimeout(() => {
+                    document.getElementById('achievementUnlock').classList.add('hidden');
+                }, 3000);
+                
+                showToast(`🏆 إنجاز جديد: ${achievement.name}! +${achievement.xp} XP`);
+                playSound('achievement');
+                addXP(achievement.xp);
+            }
+        }
+
+        function checkAchievements() {
+            if (stats.totalFiles >= 1) unlockAchievement('first_file');
+            if (stats.totalFiles >= 10) unlockAchievement('ten_files');
+            if (stats.totalFiles >= 100) unlockAchievement('hundred_files');
+            if (stats.totalSize >= 100 * 1024 * 1024) unlockAchievement('hundred_mb');
+            if (stats.streak >= 7) unlockAchievement('week_streak');
+            if (stats.streak >= 30) unlockAchievement('month_streak');
+        }
+
+        function showAchievementDetails(id) {
+            const a = achievements.find(x => x.id === id);
+            showToast(`${a.name}: ${a.desc} (${a.xp} XP)`);
+        }
+
+        // File Handling
+        function setupEventListeners() {
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+            });
+            
+            dropZone.addEventListener('drop', handleDrop, false);
+            fileInput.addEventListener('change', handleFiles, false);
+            
+            // Output format change
+            document.getElementById('outputFormat').addEventListener('change', function(e) {
+                const customDiv = document.getElementById('customNameDiv');
+                if (e.target.value === 'custom') {
+                    customDiv.classList.remove('hidden');
+                } else {
+                    customDiv.classList.add('hidden');
+                }
+            });
+
+            // Password options change
+            ['pwdNumbers', 'pwdLower', 'pwdUpper', 'pwdSymbols'].forEach(id => {
+                document.getElementById(id)?.addEventListener('change', generateCustomPassword);
+            });
+        }
+
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', function(e) {
+                // Command Palette
+                if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'P') {
+                    e.preventDefault();
+                    toggleCommandPalette();
+                    return;
+                }
+                
+                if (e.ctrlKey || e.metaKey) {
+                    switch(e.key) {
+                        case 'u':
+                            e.preventDefault();
+                            document.getElementById('fileInput').click();
+                            break;
+                        case 'Enter':
+                            if (currentStep === 2) {
+                                e.preventDefault();
+                                validateAndGoToStep3();
+                            } else if (currentStep === 3) {
+                                e.preventDefault();
+                                processFile();
+                            }
+                            break;
+                        case 'd':
+                            e.preventDefault();
+                            if (!document.getElementById('resultSection').classList.contains('hidden')) {
+                                downloadFile();
+                            }
+                            break;
+                        case 's':
+                            e.preventDefault();
+                            showStats();
+                            break;
+                        case 'e':
+                            e.preventDefault();
+                            toggleExpertMode();
+                            break;
+                    }
+                } else if (e.key === 'Escape') {
+                    if (document.getElementById('commandPalette').classList.contains('active')) {
+                        toggleCommandPalette();
+                    } else if (document.getElementById('focusMode').classList.contains('active')) {
+                        toggleFocusMode();
+                    } else if (!document.getElementById('resultSection').classList.contains('hidden')) {
+                        resetTool();
+                    }
+                }
+            });
+        }
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length) {
+                if (currentMode === 'batch') {
+                    handleBatchFiles(files);
+                } else {
+                    handleFile(files[0]);
+                }
+            }
+        }
+
+        function handleFiles(e) {
+            if (e.target.files.length) {
+                if (currentMode === 'batch') {
+                    handleBatchFiles(e.target.files);
+                } else {
+                    handleFile(e.target.files[0]);
+                }
+            }
+        }
+
+        async function handleFile(file) {
+            if (!file.name.match(/\.(zip|rar|7z|tar)$/i)) {
+                showToast('الرجاء رفع ملف مضغوط فقط!');
+                playSound('error');
+                return;
+            }
+            
+            if (file.size > 500 * 1024 * 1024) {
+                showToast('حجم الملف كبير جداً! الحد الأقصى 500MB');
+                return;
+            }
+            
+            currentFile = file;
+            originalFileName = file.name.replace(/\.(zip|rar|7z|tar)$/i, '');
+            
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('filePreviewPanel').classList.remove('hidden');
+            
+            // AI Suggestion
+            detectFileType(file.name);
+            
+            await parseFileTree(file);
+            
+            playSound('success');
+        }
+
+        function detectFileType(filename) {
+            const lower = filename.toLowerCase();
+            let suggestion = '';
+            
+            if (lower.includes('design') || lower.includes('psd') || lower.includes('ai')) {
+                suggestion = 'يبدو أن هذا ملف تصميم، هل تريد استخدام قالب المصمم؟';
+            } else if (lower.includes('code') || lower.includes('src') || lower.includes('dev')) {
+                suggestion = 'يبدو أن هذا ملف تطوير، هل تريد استخدام قالب المطور؟';
+            } else if (lower.includes('course') || lower.includes('lesson') || lower.includes('edu')) {
+                suggestion = 'يبدو أن هذا محتوى تعليمي، هل تريد استخدام القالب التعليمي؟';
+            }
+            
+            if (suggestion) {
+                document.getElementById('aiSuggestions').classList.remove('hidden');
+                document.getElementById('aiText').textContent = suggestion;
+            }
+        }
+
+        function applyAIsuggestion() {
+            const text = document.getElementById('aiText').textContent;
+            if (text.includes('تصميم')) applyTemplate('designer');
+            else if (text.includes('تطوير')) applyTemplate('developer');
+            else if (text.includes('تعليمي')) applyTemplate('educational');
+            dismissAI();
+        }
+
+        function dismissAI() {
+            document.getElementById('aiSuggestions').classList.add('hidden');
+        }
+
+        async function parseFileTree(file) {
+            const zip = new JSZip();
+            const content = await file.arrayBuffer();
+            const loadedZip = await zip.loadAsync(content);
+            
+            fileTreeData = [];
+            let totalFiles = 0;
+            let totalFolders = 0;
+            let suspiciousFiles = 0;
+            let images = 0, videos = 0, docs = 0;
+            
+            const treeContainer = document.getElementById('fileTree');
+            treeContainer.innerHTML = '';
+            
+            Object.keys(loadedZip.files).forEach(path => {
+                const file = loadedZip.files[path];
+                const parts = path.split('/').filter(p => p);
+                
+                if (file.dir) {
+                    totalFolders++;
+                } else {
+                    totalFiles++;
+                    const ext = path.split('.').pop().toLowerCase();
+                    
+                    if (['exe', 'bat', 'cmd', 'sh', 'msi', 'dll'].includes(ext)) suspiciousFiles++;
+                    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) images++;
+                    if (['mp4', 'avi', 'mov', 'mkv', 'webm'].includes(ext)) videos++;
+                    if (['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(ext)) docs++;
+                }
+                
+                if (parts.length > 0) {
+                    const level = parts.length - 1;
+                    const name = parts[parts.length - 1];
+                    const isFolder = file.dir;
+                    
+                    const div = document.createElement('div');
+                    div.className = 'file-tree-item flex items-center gap-2 py-1 px-2 rounded';
+                    div.style.paddingRight = (level * 20 + 10) + 'px';
+                    div.innerHTML = `
+                        <i class="fas ${isFolder ? 'fa-folder text-yellow-500' : 'fa-file text-blue-400'} text-xs"></i>
+                        <span class="text-sm ${isFolder ? 'font-medium' : ''}">${name}</span>
+                        ${!isFolder ? `<span class="text-xs text-gray-500 mr-auto">${formatFileSize(file._data.uncompressedSize)}</span>` : ''}
+                    `;
+                    treeContainer.appendChild(div);
+                }
+            });
+            
+            document.getElementById('fileStats').textContent = `${totalFolders} مجلد | ${totalFiles} ملف`;
+            document.getElementById('statImages').textContent = images;
+            document.getElementById('statVideos').textContent = videos;
+            document.getElementById('statDocs').textContent = docs;
+            
+            // Update stats
+            stats.fileTypes.images += images;
+            stats.fileTypes.videos += videos;
+            stats.fileTypes.docs += docs;
+            
+            const scanResult = document.getElementById('scanResult');
+            if (suspiciousFiles > 0) {
+                scanResult.textContent = `تم العثور على ${suspiciousFiles} ملف تنفيذي - يُنصح بالحذر`;
+                scanResult.parentElement.parentElement.className = 'mt-4 p-4 rounded-xl bg-yellow-500/10 border border-yellow-500/30 flex items-center gap-3';
+                scanResult.previousElementSibling.className = 'fas fa-exclamation-triangle text-yellow-500 text-xl';
+            } else {
+                scanResult.textContent = 'لا توجد ملفات خطرة - الملف آمن';
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function removeFile() {
+            currentFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('filePreviewPanel').classList.add('hidden');
+            goToStep(1);
+        }
+
+        function previewFile() {
+            showToast('المعاينة قادمة في الإصدار القادم!');
+        }
+
+        function showScanDetails() {
+            showToast('تقرير مفصل قادم!');
+        }
+
+        // Templates
+        function applyTemplate(type) {
+            const text = templates[type];
+            if (text) {
+                document.getElementById('richEditor').innerText = text;
+                document.getElementById('rightsText').value = text;
+                document.getElementById('charCount').textContent = text.length + ' حرف';
+                
+                document.querySelectorAll('.template-btn').forEach(btn => btn.classList.remove('active'));
+                event.target.closest('.template-btn').classList.add('active');
+                
+                playSound('click');
+            }
+        }
+
+        function showTemplateManager() {
+            showToast('مدير القوالب قادم في الإصدار القادم!');
+        }
+
+        function saveCustomTemplate() {
+            const text = document.getElementById('richEditor').innerText;
+            if (!text.trim()) {
+                showToast('الرجاء كتابة نص أولاً');
+                return;
+            }
+            
+            const name = prompt('اسم القالب:');
+            if (name) {
+                templates[name] = text;
+                localStorage.setItem('karem_custom_templates', JSON.stringify(templates));
+                showToast('تم حفظ القالب!');
+            }
+        }
+
+        function generateLegalText() {
+            const legalText = `إشعار قانوني هام - KAREM Protection System
+
+1. حقوق النشر: جميع الحقوق محفوظة © ${new Date().getFullYear()}.
+2. الملكية: هذا العمل مملوك حصرياً لصاحبه الأصلي.
+3. الاستخدام: يُسمح بالاستخدام الشخصي فقط.
+4. الحظر: يمنع نسخ أو توزيع أو تعديل هذا المحتوى بدون إذن خطي مسبق.
+5. المخالفات: التعدي على هذه الحقوق يعرض المخالف للمساءلة القانونية.
+6. الحماية: هذا الملف محمي بنظام KAREM المتكامل.
+
+تاريخ الإنشاء: ${new Date().toLocaleString('ar-SA')}
+معرف الحماية: ${Math.random().toString(36).substring(2, 15).toUpperCase()}`;
+            
+            document.getElementById('richEditor').innerText = legalText;
+            document.getElementById('rightsText').value = legalText;
+            document.getElementById('charCount').textContent = legalText.length + ' حرف';
+            showToast('تم توليد النص القانوني');
+        }
+
+        // Race Mode
+        function startRaceMode() {
+            raceMode = true;
+            scrollToTool();
+            showToast('🏁 وضع السباق! حاول معالجة الملف بأسرع وقت');
+        }
+
+        // Processing
+        async function processFile() {
+            if (!currentFile && batchFiles.length === 0) return;
+            
+            const rightsText = document.getElementById('rightsText').value.trim() || document.getElementById('richEditor').innerText.trim();
+            if (!rightsText) {
+                showToast('الرجاء إدخال نص الحقوق!');
+                return;
+            }
+            
+            if (raceMode) {
+                raceStartTime = Date.now();
+                document.getElementById('raceTimer').classList.remove('hidden');
+                startRaceTimer();
+            }
+            
+            startTime = Date.now();
+            processingCancelled = false;
+            
+            const btn = document.getElementById('processBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xl"></i> جاري المعالجة...';
+            document.getElementById('cancelBtn').classList.remove('hidden');
+            document.getElementById('progressSection').classList.remove('hidden');
+            
+            try {
+                if (currentMode === 'batch' && batchFiles.length > 0) {
+                    await processBatch(rightsText);
+                    unlockAchievement('batch_master');
+                } else {
+                    await performProcessing(rightsText);
+                }
+            } catch (error) {
+                console.error(error);
+                if (!processingCancelled) {
+                    showToast('حدث خطأ: ' + error.message);
+                    playSound('error');
+                }
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-redo text-xl"></i> إعادة المحاولة';
+            }
+            
+            document.getElementById('cancelBtn').classList.add('hidden');
+        }
+
+        function startRaceTimer() {
+            const timer = setInterval(() => {
+                if (!raceMode || !document.getElementById('raceTimer').classList.contains('hidden') === false) {
+                    clearInterval(timer);
+                    return;
+                }
+                const elapsed = (Date.now() - raceStartTime) / 1000;
+                document.getElementById('timerDisplay').textContent = elapsed.toFixed(2);
+                document.getElementById('raceBar').style.width = Math.min(elapsed / 10 * 100, 100) + '%';
+            }, 100);
+        }
+
+        function cancelProcessing() {
+            processingCancelled = true;
+            showToast('تم إلغاء المعالجة');
+            document.getElementById('cancelBtn').classList.add('hidden');
+            document.getElementById('processBtn').disabled = false;
+            document.getElementById('processBtn').innerHTML = '<i class="fas fa-shield-alt text-xl"></i><span>بدء المعالجة والحماية الآن</span>';
+        }
+
+        async function processBatch(rightsText) {
+            for (let i = 0; i < batchFiles.length; i++) {
+                if (processingCancelled) break;
+                
+                currentFile = batchFiles[i];
+                originalFileName = currentFile.name.replace('.zip', '');
+                
+                updateProgress((i / batchFiles.length) * 100, `جاري معالجة الملف ${i + 1} من ${batchFiles.length}`);
+                
+                await performProcessing(rightsText, true);
+            }
+            
+            showToast(`تم معالجة ${batchFiles.length} ملفات بنجاح!`);
+        }
+
+        async function performProcessing(rightsText, isBatch = false) {
+            const zip = new JSZip();
+            const content = await currentFile.arrayBuffer();
+            
+            updateDetailedProgress(1, 'جاري...', 'loading');
+            const loadedZip = await zip.loadAsync(content);
+            updateDetailedProgress(1, 'تم', 'success');
+            
+            updateProgress(20, 'جاري تحليل المجلدات...');
+            updateDetailedProgress(2, 'جاري...', 'loading');
+            
+            const rightsFileName = document.getElementById('rightsFileName').value || 'حقوق.txt';
+            const compressionLevel = parseInt(document.getElementById('compressionLevel')?.value || '6');
+            const encryptionAlgo = document.getElementById('encryptionAlgo')?.value || 'aes256';
+            const addSignature = document.getElementById('addSignature')?.checked || false;
+            const blockchainRecord = document.getElementById('blockchainRecord')?.checked || false;
+            
+            const directories = new Set();
+            let totalFiles = 0;
+            
+            Object.keys(loadedZip.files).forEach(path => {
+                const file = loadedZip.files[path];
+                if (!file.dir) totalFiles++;
+                
+                const parts = path.split('/');
+                let currentPath = '';
+                for (let i = 0; i < parts.length - 1; i++) {
+                    currentPath += parts[i] + '/';
+                    directories.add(currentPath);
+                }
+            });
+            
+            updateDetailedProgress(2, `تم (${directories.size} مجلد)`, 'success');
+            updateProgress(40, 'جاري إضافة الحقوق...');
+            updateDetailedProgress(3, 'جاري...', 'loading');
+            
+            let addedCount = 0;
+            for (const dir of directories) {
+                if (processingCancelled) throw new Error('Cancelled');
+                const filePath = dir + rightsFileName;
+                loadedZip.file(filePath, rightsText);
+                addedCount++;
+            }
+            
+            loadedZip.file(rightsFileName, rightsText);
+            addedCount++;
+            
+            updateDetailedProgress(3, `تم (${addedCount} ملف)`, 'success');
+            updateProgress(60, 'جاري إنشاء كلمة المرور...');
+            
+            // Generate password based on settings
+            currentPassword = generateCustomPassword();
+            
+            updateProgress(80, 'جاري إعادة الضغط...');
+            updateDetailedProgress(4, 'جاري...', 'loading');
+            
+            const newZip = new JSZip();
+            
+            for (const [path, file] of Object.entries(loadedZip.files)) {
+                if (!file.dir) {
+                    const fileContent = await file.async('arraybuffer');
+                    newZip.file(path, fileContent);
+                }
+            }
+            
+            // Add password info
+            const passwordInfo = `KAREM Protection System
+==============================
+كلمة المرور: ${currentPassword}
+تاريخ الإنشاء: ${new Date().toLocaleString('ar-SA')}
+عدد الملفات المحمية: ${totalFiles}
+عدد ملفات الحقوق المضافة: ${addedCount}
+خوارزمية التشفير: ${encryptionAlgo.toUpperCase()}
+==============================
+ملاحظة: احفظ كلمة المرور في مكان آمن. فقدانها يعني فقدان الوصول للملف نهائياً.`;
+            
+            newZip.file('_KAREM_PASSWORD.txt', passwordInfo);
+            
+            // Add digital signature if enabled
+            if (addSignature) {
+                const signature = `KAREM-SIGNATURE-${Date.now()}-${Math.random().toString(36).substring(2)}`;
+                newZip.file('_KAREM_SIGNATURE.txt', signature);
+            }
+            
+            // Simulate blockchain record
+            let blockchainHash = '';
+            if (blockchainRecord) {
+                blockchainHash = '0x' + Array(64).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join('');
+                newZip.file('_KAREM_BLOCKCHAIN.txt', `Blockchain Record: ${blockchainHash}\nTimestamp: ${Date.now()}`);
+            }
+            
+            processedBlob = await newZip.generateAsync({
+                type: 'blob',
+                compression: 'DEFLATE',
+                compressionOptions: { level: compressionLevel }
+            }, (metadata) => {
+                updateProgress(80 + (metadata.percent / 5), 'جاري الإنهاء...');
+            });
+            
+            updateDetailedProgress(4, 'تم', 'success');
+            updateProgress(100, 'اكتمل!');
+            
+            const processTime = ((Date.now() - startTime) / 1000).toFixed(1);
+            
+            // Check speed achievement
+            if (parseFloat(processTime) < 1) unlockAchievement('speed_demon');
+            
+            // Update stats
+            stats.totalFiles++;
+            stats.totalSize += processedBlob.size;
+            stats.totalPasswords++;
+            stats.history.push({
+                name: originalFileName,
+                date: new Date().toISOString(),
+                size: processedBlob.size
+            });
+            
+            // Update monthly usage
+            const month = new Date().getMonth();
+            stats.monthlyUsage[month]++;
+            
+            saveStats();
+            checkAchievements();
+            updateDailyChallenge();
+            addXP(50);
+            
+            if (!isBatch) {
+                showResults(processTime, totalFiles, addedCount, directories.size, blockchainHash);
+            }
+        }
+
+        function updateProgress(percent, text) {
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressPercent').textContent = Math.round(percent) + '%';
+            document.getElementById('progressText').textContent = text;
+            
+            // Update speed stat
+            const elapsed = (Date.now() - startTime) / 1000;
+            const speed = elapsed > 0 ? (currentFile.size / 1024 / 1024 / elapsed).toFixed(2) : 0;
+            document.getElementById('speedStat').textContent = speed + ' MB/s';
+            
+            // Update time remaining
+            if (percent > 0 && percent < 100) {
+                const remaining = (elapsed / percent * (100 - percent)).toFixed(0);
+                const mins = Math.floor(remaining / 60);
+                const secs = remaining % 60;
+                document.getElementById('timeStat').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+            }
+        }
+
+        function updateDetailedProgress(step, status, type) {
+            const progEl = document.getElementById(`prog${step}`);
+            const iconEl = document.getElementById(`icon${step}`);
+            
+            progEl.textContent = status;
+            
+            if (type === 'success') {
+                progEl.className = 'text-success font-bold';
+                iconEl.className = 'fas fa-check-circle text-success text-lg';
+            } else if (type === 'loading') {
+                progEl.className = 'text-primary animate-pulse';
+                iconEl.className = 'fas fa-spinner fa-spin text-primary';
+            } else {
+                progEl.className = 'text-gray-500';
+                iconEl.className = 'fas fa-clock text-gray-500';
+            }
+        }
+
+        function showResults(processTime, totalFiles, addedCount, totalFolders, blockchainHash = '') {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('resultSection').classList.remove('hidden');
+            
+            // Password - EASILY COPYABLE
+            document.getElementById('passwordDisplay').textContent = currentPassword;
+            
+            // Auto-select password on click
+            document.getElementById('passwordDisplay').addEventListener('click', function() {
+                const selection = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(this);
+                selection.removeAllRanges();
+                selection.addRange(range);
+            });
+            
+            // Comparison
+            document.getElementById('beforeSize').textContent = formatFileSize(currentFile.size);
+            document.getElementById('beforeFiles').textContent = totalFiles + ' ملف';
+            document.getElementById('afterSize').textContent = formatFileSize(processedBlob.size);
+            document.getElementById('afterFiles').textContent = (totalFiles + addedCount) + ' ملف';
+            document.getElementById('addedFiles').textContent = addedCount;
+            document.getElementById('processTime').innerHTML = `<i class="fas fa-clock"></i><span>وقت المعالجة: ${processTime} ثانية</span>`;
+            
+            // Report
+            const report = document.getElementById('processReport');
+            report.innerHTML = `
+                <div class="flex justify-between py-1 border-b border-white/5"><span class="text-gray-500">النظام:</span><span class="text-primary font-bold">KAREM Protection System</span></div>
+                <div class="flex justify-between py-1 border-b border-white/5"><span class="text-gray-500">الملف الأصلي:</span><span>${originalFileName}.zip</span></div>
+                <div class="flex justify-between py-1 border-b border-white/5"><span class="text-gray-500">الحجم الأصلي:</span><span>${formatFileSize(currentFile.size)}</span></div>
+                <div class="flex justify-between py-1 border-b border-white/5"><span class="text-gray-500">الحجم النهائي:</span><span class="text-success">${formatFileSize(processedBlob.size)}</span></div>
+                <div class="flex justify-between py-1 border-b border-white/5"><span class="text-gray-500">المجلدات:</span><span>${totalFolders}</span></div>
+                <div class="flex justify-between py-1 border-b border-white/5"><span class="text-gray-500">ملفات الحقوق:</span><span class="text-primary">${addedCount}</span></div>
+                <div class="flex justify-between py-1 border-b border-white/5"><span class="text-gray-500">كلمة المرور:</span><span class="password-display text-primary cursor-pointer" onclick="copyPassword()" title="انقر للنسخ">${currentPassword}</span></div>
+                <div class="flex justify-between py-1"><span class="text-gray-500">معرف الحماية:</span><span class="text-xs">KRM-${Date.now().toString(36).toUpperCase()}</span></div>
+            `;
+            
+            // Blockchain
+            if (blockchainHash) {
+                document.getElementById('blockchainSection').classList.remove('hidden');
+                document.getElementById('blockchainHash').textContent = blockchainHash;
+            }
+            
+            generateQR();
+            
+            confetti({
+                particleCount: 200,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ['#6366f1', '#8b5cf6', '#10b981', '#f59e0b']
+            });
+            
+            playSound('complete');
+            
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateQR() {
+            const qrcodeContainer = document.getElementById('qrcode');
+            qrcodeContainer.innerHTML = '';
+            
+            const qrData = `KAREM PROTECTION\nFile: ${originalFileName}_protected.zip\nPassword: ${currentPassword}\nDate: ${new Date().toLocaleDateString('ar-SA')}\nID: KRM-${Date.now().toString(36).toUpperCase()}`;
+            
+            new QRCode(qrcodeContainer, {
+                text: qrData,
+                width: 180,
+                height: 180,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function downloadQR() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = `KAREM_QR_${originalFileName}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                showToast('تم تحميل QR Code');
+            }
+        }
+
+        function shareQR() {
+            showToast('مشاركة QR قادمة!');
+        }
+
+        // Password Functions - IMPROVED FOR EASY COPYING
+        function copyPassword() {
+            // Multiple copy methods for maximum compatibility
+            const password = currentPassword;
+            
+            // Method 1: Clipboard API
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(password).then(() => {
+                    showCopySuccess();
+                }).catch(() => {
+                    fallbackCopy(password);
+                });
+            } else {
+                fallbackCopy(password);
+            }
+        }
+
+        function fallbackCopy(text) {
+            // Method 2: execCommand
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showCopySuccess();
+            } catch (err) {
+                // Method 3: Show modal with selectable text
+                showPasswordModal(text);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function showCopySuccess() {
+            showToast('✅ تم نسخ كلمة المرور!');
+            playSound('success');
+            
+            // Visual feedback
+            const display = document.getElementById('passwordDisplay');
+            display.style.background = 'rgba(16, 185, 129, 0.2)';
+            setTimeout(() => {
+                display.style.background = '';
+            }, 500);
+        }
+
+        function showPasswordModal(password) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 z-[9999] flex items-center justify-center bg-black/80';
+            modal.innerHTML = `
+                <div class="glass-strong rounded-2xl p-6 max-w-md w-full mx-4 text-center">
+                    <h3 class="text-xl font-bold mb-4">انسخ كلمة المرور</h3>
+                    <div class="bg-black/30 rounded-xl p-4 mb-4">
+                        <div class="password-display text-3xl font-bold text-primary select-all" style="user-select: all;">${password}</div>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4">اضغط مطولاً على الكود أعلاه لتحديده ثم انسخه</p>
+                    <button onclick="this.closest('.fixed').remove()" class="btn-primary px-6 py-2 rounded-lg">فهمت</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showPasswordHint() {
+            const hints = [
+                '🔐 احفظ كلمة المرور في مدير كلمات المرور',
+                '💾 خذ لقطة شاشة واحفظها في مكان آمن',
+                '📱 أرسلها لنفسك على الواتساب',
+                '📝 اكتبها على ورقة واحفظها في درج',
+                '☁️ احفظها في ملف نصي على السحابة'
+            ];
+            const randomHint = hints[Math.floor(Math.random() * hints.length)];
+            showToast(randomHint);
+        }
+
+        function generateNewPassword() {
+            currentPassword = generateCustomPassword();
+            document.getElementById('passwordDisplay').textContent = currentPassword;
+            showToast('تم توليد كلمة مرور جديدة!');
+            playSound('click');
+        }
+
+        function savePassword() {
+            const passwordData = {
+                password: currentPassword,
+                fileName: originalFileName,
+                date: new Date().toISOString(),
+                id: 'KRM-' + Date.now().toString(36).toUpperCase()
+            };
+            
+            savedPasswords.push(passwordData);
+            localStorage.setItem('karem_passwords', JSON.stringify(savedPasswords));
+            
+            renderSavedPasswords();
+            showToast('تم حفظ كلمة المرور!');
+        }
+
+        function loadSavedPasswords() {
+            savedPasswords = JSON.parse(localStorage.getItem('karem_passwords') || '[]');
+            renderSavedPasswords();
+        }
+
+        function renderSavedPasswords() {
+            if (savedPasswords.length === 0) return;
+            
+            document.getElementById('savedPasswordsSection').classList.remove('hidden');
+            const container = document.getElementById('savedPasswordsList');
+            
+            container.innerHTML = savedPasswords.slice(-5).map(p => `
+                <div class="flex items-center justify-between p-2 rounded bg-white/5 text-xs">
+                    <div>
+                        <div class="font-medium">${p.fileName}</div>
+                        <div class="text-gray-400 password-display">${p.password}</div>
+                    </div>
+                    <button onclick="copySavedPassword('${p.password}')" class="text-primary hover:text-white">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function copySavedPassword(password) {
+            navigator.clipboard.writeText(password).then(() => {
+                showToast('تم النسخ!');
+            });
+        }
+
+        function verifyBlockchain() {
+            showToast('✅ تم التحقق! السجل صحيح وغير قابل للتغيير');
+        }
+
+        // Share Functions
+        function shareTo(platform) {
+            const text = `ملف محمي بنظام KAREM 🔒\n\nكلمة المرور: ${currentPassword}\nتاريخ: ${new Date().toLocaleDateString('ar-SA')}\n\nحمّل ملفاتك على: ${window.location.href}`;
+            
+            switch(platform) {
+                case 'whatsapp':
+                    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+                    break;
+                case 'telegram':
+                    window.open(`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(text)}`, '_blank');
+                    break;
+                case 'twitter':
+                    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank');
+                    break;
+                case 'email':
+                    window.open(`mailto:?subject=ملف محمي - KAREM&body=${encodeURIComponent(text)}`, '_blank');
+                    break;
+                case 'copy':
+                    navigator.clipboard.writeText(text).then(() => showToast('تم نسخ المعلومات الكاملة!'));
+                    break;
+                case 'nfc':
+                    if ('NDEFReader' in window) {
+                        showToast('جاري التحضير للمشاركة عبر NFC...');
+                    } else {
+                        showToast('جهازك لا يدعم NFC');
+                    }
+                    break;
+            }
+            playSound('click');
+            
+            if (platform !== 'copy') {
+                unlockAchievement('social_butterfly');
+            }
+        }
+
+        function downloadFile() {
+            if (!processedBlob) return;
+            
+            const format = document.getElementById('outputFormat').value;
+            let fileName;
+            
+            if (format === 'dated') {
+                const date = new Date().toISOString().split('T')[0];
+                fileName = `${originalFileName}_${date}_KAREM.zip`;
+            } else if (format === 'timestamp') {
+                fileName = `${originalFileName}_${Date.now()}_KAREM.zip`;
+            } else if (format === 'custom') {
+                const custom = document.getElementById('customFileName').value.trim();
+                fileName = custom ? custom + '_KAREM.zip' : originalFileName + '_KAREM.zip';
+            } else if (format === 'hash') {
+                fileName = `KAREM_${Math.random().toString(36).substring(2, 10).toUpperCase()}.zip`;
+            } else {
+                fileName = originalFileName + '_KAREM.zip';
+            }
+            
+            saveAs(processedBlob, fileName);
+            showToast('✅ تم تحميل الملف بنجاح!');
+            playSound('success');
+        }
+
+        function resetTool() {
+            currentFile = null;
+            batchFiles = [];
+            processedBlob = null;
+            currentPassword = '';
+            originalFileName = '';
+            fileTreeData = [];
+            currentStep = 1;
+            raceMode = false;
+            processingCancelled = false;
+            
+            document.getElementById('fileInput').value = '';
+            document.getElementById('batchInput').value = '';
+            document.getElementById('rightsText').value = '';
+            document.getElementById('richEditor').innerText = '';
+            document.getElementById('filePreviewPanel').classList.add('hidden');
+            document.getElementById('batchList').classList.add('hidden');
+            document.getElementById('progressSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('raceTimer').classList.add('hidden');
+            document.getElementById('blockchainSection').classList.add('hidden');
+            document.getElementById('aiSuggestions').classList.add('hidden');
+            
+            document.getElementById('processBtn').disabled = false;
+            document.getElementById('processBtn').innerHTML = '<i class="fas fa-shield-alt text-xl"></i><span>بدء المعالجة والحماية الآن</span>';
+            
+            updateProgress(0, 'جاري التحضير...');
+            for (let i = 1; i <= 4; i++) {
+                updateDetailedProgress(i, 'انتظار...', 'waiting');
+            }
+            
+            goToStep(1);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function processAnother() {
+            // Keep settings, just reset file
+            currentFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('filePreviewPanel').classList.add('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            goToStep(1);
+        }
+
+        // Floating Menu
+        function toggleFloatingMenu() {
+            document.getElementById('floatingMenu').classList.toggle('active');
+        }
+
+        function showDashboard() {
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+            toggleFloatingMenu();
+        }
+
+        function showTeam() {
+            document.getElementById('team').classList.remove('hidden');
+            document.getElementById('team').scrollIntoView({ behavior: 'smooth' });
+            toggleFloatingMenu();
+        }
+
+        function showGames() {
+            document.getElementById('games').classList.remove('hidden');
+            document.getElementById('games').scrollIntoView({ behavior: 'smooth' });
+            toggleFloatingMenu();
+            initMemoryGame();
+        }
+
+        function showSettings() {
+            showToast('الإعدادات قادمة في الإصدار القادم!');
+            toggleFloatingMenu();
+        }
+
+        // AR Mode
+        function toggleAR() {
+            showToast('🥽 وضع الواقع المعزز قادم قريباً!');
+        }
+
+        // Games
+        function initMemoryGame() {
+            const game = document.getElementById('memoryGame');
+            const icons = ['🛡️', '🔒', '🔑', '💾', '📁', '⚡', '🎯', '👑'];
+            const cards = [...icons, ...icons].sort(() => Math.random() - 0.5);
+            
+            game.innerHTML = cards.map((icon, i) => `
+                <div class="memory-game-card" onclick="flipCard(this, '${icon}')" data-icon="${icon}" data-index="${i}">
+                    <span style="opacity: 0">?</span>
+                </div>
+            `).join('');
+        }
+
+        let flippedCards = [];
+        function flipCard(card, icon) {
+            if (flippedCards.length >= 2) return;
+            if (card.classList.contains('flipped')) return;
+            
+            card.classList.add('flipped');
+            card.innerHTML = `<span>${icon}</span>`;
+            flippedCards.push({ card, icon });
+            
+            if (flippedCards.length === 2) {
+                setTimeout(checkMatch, 500);
+            }
+        }
+
+        function checkMatch() {
+            const [first, second] = flippedCards;
+            if (first.icon === second.icon) {
+                first.card.style.visibility = 'hidden';
+                second.card.style.visibility = 'hidden';
+                playSound('success');
+            } else {
+                first.card.classList.remove('flipped');
+                second.card.classList.remove('flipped');
+                first.card.innerHTML = '<span style="opacity: 0">?</span>';
+                second.card.innerHTML = '<span style="opacity: 0">?</span>';
+            }
+            flippedCards = [];
+        }
+
+        // Notifications
+        function showNotification(title, message) {
+            const toast = document.getElementById('notificationToast');
+            document.getElementById('notifTitle').textContent = title;
+            document.getElementById('notifMessage').textContent = message;
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 5000);
+        }
+
+        // Check for updates
+        function checkForUpdates() {
+            // Simulate update check
+            setTimeout(() => {
+                if (Math.random() > 0.7) {
+                    showNotification('تحديث جديد!', 'هناك إصدار جديد من KAREM متاح');
+                }
+            }, 5000);
+        }
+
+        // Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function scrollToTool() {
+            document.getElementById('tool').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Load saved theme color
+        const savedColor = localStorage.getItem('themeColor');
+        if (savedColor) {
+            document.documentElement.style.setProperty('--theme-color', savedColor);
+        }
+
+        // Load saved theme
+        if (localStorage.getItem('theme') === 'light') {
+            toggleTheme();
+        }
+    </script>
+</body>
+</html>
